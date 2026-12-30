@@ -1,781 +1,627 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Reservoir Water Level & Discharge Dashboard</title>
-    <!-- Load Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono for digital clock/numbers -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        navy: {
-                            950: '#040914',
-                            900: '#0a1224',
-                            800: '#111d38',
-                            700: '#1a2b52',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom animations for water level bars */
-        @keyframes shimmer {
-            0% { background-position: -200% 0; }
-            100% { background-position: 200% 0; }
-        }
-        .water-bar-fill {
-            background: linear-gradient(90deg, #0284c7, #38bdf8, #0284c7);
-            background-size: 200% 100%;
-            animation: shimmer 4s infinite linear;
-            transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .water-bar-high {
-            background: linear-gradient(90deg, #0ea5e9, #22d3ee, #0ea5e9);
-            background-size: 200% 100%;
-            animation: shimmer 3s infinite linear;
-        }
-        .water-bar-critical {
-            background: linear-gradient(90deg, #d97706, #fbbf24, #d97706);
-            background-size: 200% 100%;
-            animation: shimmer 3s infinite linear;
-        }
-        /* Hide scrollbars in TV mode for clean look */
-        .tv-mode-active {
-            overflow: hidden;
-        }
-    </style>
-</head>
-<body class="bg-navy-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Reservoir Water Level & Discharge Report</title>
+  <style>
+    :root {
+      --bg: #071324;
+      --panel: #0e223d;
+      --panel-border: #1e3f6b;
+      --text: #eef6ff;
+      --muted: #93b2d4;
+      --accent: #22d3ee;
+      --accent-2: #38bdf8;
+      --ok: #34d399;
+      --tv-scale: 0.85;
+    }
 
-    <!-- Toast Notification Container (Replaces alert) -->
-    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-sky-600 text-white px-5 py-3 rounded-xl shadow-2xl border border-sky-400/50 flex items-center gap-3 font-medium">
-            <i id="toast-icon" class="fas fa-check-circle text-lg"></i>
-            <span id="toast-message">Action successful</span>
-        </div>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #102a4c 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 10px 14px;
+      font-size: calc(14px * var(--tv-scale));
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(14, 34, 61, 0.92);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      margin-bottom: 10px;
+    }
+
+    .title-wrap h1 {
+      font-size: 1.05rem;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+    }
+
+    .title-wrap p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    .sync-badge {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--ok);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button {
+      background: #163359;
+      color: var(--text);
+      border: 1px solid #2d5b96;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: #1e4678; }
+    button.primary { background: #0891b2; border-color: #22d3ee; color: #fff; }
+    button.primary:hover { background: #0e7490; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(16, 40, 72, 0.96), rgba(9, 23, 43, 0.99));
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid rgba(147, 178, 212, 0.2);
+      padding-bottom: 5px;
+    }
+
+    .card-head h2 { font-size: 1rem; color: #fff; }
+    .pct { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
+
+    .bar-wrap {
+      width: 100%;
+      height: 9px;
+      background: #06101f;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #224775;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--ok));
+      transition: width 0.35s ease;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      font-size: 0.84rem;
+    }
+
+    .metric span { color: var(--muted); }
+    .metric strong { color: #fff; font-weight: 600; }
+
+    .extra {
+      background: rgba(6, 17, 34, 0.72);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: #dbeafe;
+    }
+
+    .editor {
+      display: none;
+      background: rgba(14, 34, 61, 0.96);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .editor.active { display: block; }
+    .dashboard.hidden { display: none; }
+
+    .paste-box {
+      background: #08172b;
+      border: 1px solid #26538a;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .paste-box h3 { color: var(--accent); font-size: 0.95rem; margin-bottom: 6px; }
+    .paste-box p { color: var(--muted); font-size: 0.82rem; margin-bottom: 8px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .box {
+      background: #09182d;
+      border: 1px solid #1d3c66;
+      border-radius: 10px;
+      padding: 11px;
+    }
+
+    .box h3 { color: var(--accent); margin-bottom: 6px; font-size: 0.9rem; }
+
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+
+    input {
+      width: 100%;
+      margin-top: 3px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #2b548a;
+      background: #0f2544;
+      color: #fff;
+      font-size: 0.84rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #2b548a;
+      background: #061122;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+    }
+
+    .status {
+      margin-top: 8px;
+      color: var(--ok);
+      font-size: 0.85rem;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="title-wrap">
+      <h1>[ DAILY RESERVOIR WATER LEVEL &amp; DISCHARGE REPORT ] <span class="sync-badge" id="syncBadge">Syncing...</span></h1>
+      <p id="reportDateDisplay">Date: 2026.12.27(08:00 AM)</p>
+    </div>
+    <div class="controls">
+      <button class="primary" id="btnDashboard">TV Dashboard</button>
+      <button id="btnEditor">Update Data</button>
+      <button id="btnZoomOut">Zoom -</button>
+      <button id="btnZoomIn">Zoom +</button>
+      <button id="btnFullscreen">Fullscreen</button>
+      <button id="btnCopyWa">Copy WA</button>
+    </div>
+  </div>
+
+  <main class="dashboard" id="dashboardView">
+    <div class="grid" id="cardsGrid"></div>
+  </main>
+
+  <section class="editor" id="editorView">
+    <div class="paste-box">
+      <h3>Quick Update: Paste WhatsApp Message (Auto Sync to TV)</h3>
+      <p>Phone එකෙන් WhatsApp report message එක paste කරලා <strong>Parse &amp; Sync to TV</strong> ඔබන්න.</p>
+      <textarea id="waPasteInput" placeholder="Paste WhatsApp reservoir report here..."></textarea>
+      <div class="controls" style="margin-top:8px;">
+        <button class="primary" id="btnParseApply">Parse &amp; Sync to TV</button>
+        <button id="btnLoadCurrentWa">Load Current Format</button>
+      </div>
     </div>
 
-    <!-- Header Bar -->
-    <header class="bg-navy-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4 shrink-0">
-        <!-- Title & Logo -->
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20 border border-sky-400/30">
-                <i class="fas fa-water text-white text-lg"></i>
-            </div>
-            <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight">
-                        Daily Reservoir Water Level & Discharge
-                    </h1>
-                    <span id="sync-status" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Sync
-                    </span>
-                </div>
-                <p class="text-xs text-slate-400 font-medium">Department of Irrigation • Sri Lanka</p>
-            </div>
-        </div>
+    <h2>Manual Field Editor</h2>
+    <label for="inDate">Date &amp; Time</label>
+    <input id="inDate" type="text" />
 
-        <!-- Live Clock & Report Date + Mode Switcher -->
-        <div class="flex items-center gap-3 sm:gap-5 ml-auto">
-            <!-- Report Date Badge -->
-            <div class="hidden md:flex flex-col items-end pr-4 border-r border-slate-700/70">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Report Date</span>
-                <span id="header-report-date" class="font-mono text-sm font-bold text-sky-400">2026.12.27 (08:00 AM)</span>
-            </div>
+    <div class="form-grid" id="formGrid"></div>
 
-            <!-- Live Clock -->
-            <div class="hidden sm:flex flex-col items-end pr-2">
-                <span id="live-date" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sun, Dec 27, 2026</span>
-                <span id="live-clock" class="font-mono text-lg font-bold text-white leading-none">08:00:00 AM</span>
-            </div>
+    <div class="controls" style="margin-top: 12px;">
+      <button class="primary" id="btnSave">Save &amp; Sync to TV</button>
+      <button id="btnReset">Reset Default Data</button>
+    </div>
+    <div class="status" id="statusMsg"></div>
+  </section>
 
-            <!-- View Toggle Buttons -->
-            <div class="bg-navy-950 p-1 rounded-xl border border-slate-800 flex items-center">
-                <button id="btn-tv-mode" onclick="switchMode('tv')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-sky-600 text-white shadow-md">
-                    <i class="fas fa-tv"></i>
-                    <span class="hidden sm:inline">TV Dashboard</span>
-                </button>
-                <button id="btn-edit-mode" onclick="switchMode('edit')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white">
-                    <i class="fas fa-edit"></i>
-                    <span class="hidden sm:inline">Update Data</span>
-                </button>
-            </div>
-        </div>
-    </header>
+  <script>
+    // මෙතනට ඔබේ Google Apps Script Web App URL එක paste කරන්න:
+    const APPS_SCRIPT_URL = "YOUR_APPS_SCRIPT_URL_HERE";
 
-    <!-- ========================================== -->
-    <!-- VIEW 1: TV DASHBOARD MODE (2x2 Grid)       -->
-    <!-- ========================================== -->
-    <main id="tv-view" class="flex-1 p-3 sm:p-5 lg:p-6 flex flex-col overflow-hidden">
-        <!-- 2x2 Grid Container -->
-        <div id="reservoir-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 flex-1 min-h-0">
-            <!-- Cards will be dynamically rendered here -->
-        </div>
-    </main>
+    const STORAGE_KEY = "irrigation_reservoir_report_v3";
+    const SCALE_KEY = "irrigation_tv_scale_v1";
 
-    <!-- ========================================== -->
-    <!-- VIEW 2: DATA ENTRY / UPDATE MODE           -->
-    <!-- ========================================== -->
-    <main id="edit-view" class="hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-navy-900 border border-slate-800 p-5 rounded-2xl">
-            <div>
-                <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                    <i class="fas fa-sliders-h text-sky-400"></i> Daily Data Entry & Report
-                </h2>
-                <p class="text-sm text-slate-400 mt-1">Updates saved here will immediately appear on the Smart TV display.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <button onclick="copyWhatsAppReport()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-sm transition-all flex items-center gap-2 shadow-lg shadow-emerald-900/40">
-                    <i class="fab fa-whatsapp text-lg"></i> Copy WhatsApp Report
-                </button>
-                <button onclick="saveData()" id="save-btn" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-semibold text-sm transition-all flex items-center gap-2 shadow-lg shadow-sky-900/40">
-                    <i class="fas fa-cloud-upload-alt"></i> Save & Sync Live
-                </button>
-            </div>
-        </div>
-
-        <!-- Global Report Date Input -->
-        <div class="bg-navy-900 border border-slate-800 rounded-2xl p-5 mb-6">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-sky-400 mb-2">Report Date & Time Header</label>
-            <input type="text" id="input-reportDate" class="w-full sm:w-80 bg-navy-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-mono focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500" placeholder="e.g., 2026.12.27 (08:00 AM)">
-        </div>
-
-        <!-- Form Cards for 4 Reservoirs -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <!-- 1. HURULUWEWA -->
-            <div class="bg-navy-900 border border-slate-800 rounded-2xl p-5">
-                <h3 class="text-lg font-bold text-white mb-4 pb-2 border-b border-slate-800 flex items-center justify-between">
-                    <span>1. HURULUWEWA</span>
-                    <span class="text-xs font-mono bg-sky-500/10 text-sky-400 px-2.5 py-1 rounded-lg">Major Tank</span>
-                </h3>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Total Storage (TS - Ac.ft)</label>
-                        <input type="number" step="any" id="h_ts" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Available Storage (AS - Ac.ft)</label>
-                        <input type="number" step="any" id="h_as" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Full Supply Depth (FSD)</label>
-                        <input type="text" id="h_fsd" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Available Water Depth (AWD)</label>
-                        <input type="text" id="h_awd" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">RBMC Sluice Discharge</label>
-                        <input type="text" id="h_rbmc" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">LBMC Sluice Discharge</label>
-                        <input type="text" id="h_lbmc" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Rainfall (Office)</label>
-                        <input type="text" id="h_rfOffice" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Rainfall (Circuit)</label>
-                        <input type="text" id="h_rfCircuit" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. MANANKATTIYA -->
-            <div class="bg-navy-900 border border-slate-800 rounded-2xl p-5">
-                <h3 class="text-lg font-bold text-white mb-4 pb-2 border-b border-slate-800 flex items-center justify-between">
-                    <span>2. MANANKATTIYA</span>
-                    <span class="text-xs font-mono bg-sky-500/10 text-sky-400 px-2.5 py-1 rounded-lg">Reservoir</span>
-                </h3>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Total Storage (TS - Ac.ft)</label>
-                        <input type="number" step="any" id="m_ts" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Available Storage (AS - Ac.ft)</label>
-                        <input type="number" step="any" id="m_as" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Full Supply Depth (FSD)</label>
-                        <input type="text" id="m_fsd" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Available Water Depth (AWD)</label>
-                        <input type="text" id="m_awd" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div class="col-span-2">
-                        <label class="block text-xs text-slate-400 mb-1">Gates Status</label>
-                        <input type="text" id="m_gates" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. ALUTHDIULWEWA -->
-            <div class="bg-navy-900 border border-slate-800 rounded-2xl p-5">
-                <h3 class="text-lg font-bold text-white mb-4 pb-2 border-b border-slate-800 flex items-center justify-between">
-                    <span>3. ALUTHDIULWEWA</span>
-                    <span class="text-xs font-mono bg-sky-500/10 text-sky-400 px-2.5 py-1 rounded-lg">Reservoir</span>
-                </h3>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Total Storage (TS - Ac.ft)</label>
-                        <input type="number" step="any" id="a_ts" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Available Storage (AS - Ac.ft)</label>
-                        <input type="number" step="any" id="a_as" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Full Supply Depth (FSD)</label>
-                        <input type="text" id="a_fsd" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Available Water Depth (AWD)</label>
-                        <input type="text" id="a_awd" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div class="col-span-2">
-                        <label class="block text-xs text-slate-400 mb-1">Gates Status</label>
-                        <input type="text" id="a_gates" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                </div>
-            </div>
-
-            <!-- 4. KIULEKADA -->
-            <div class="bg-navy-900 border border-slate-800 rounded-2xl p-5">
-                <h3 class="text-lg font-bold text-white mb-4 pb-2 border-b border-slate-800 flex items-center justify-between">
-                    <span>4. KIULEKADA</span>
-                    <span class="text-xs font-mono bg-sky-500/10 text-sky-400 px-2.5 py-1 rounded-lg">Reservoir</span>
-                </h3>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Total Storage (TS - Ac.ft)</label>
-                        <input type="number" step="any" id="k_ts" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Available Storage (AS - Ac.ft)</label>
-                        <input type="number" step="any" id="k_as" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Full Supply Depth (FSD)</label>
-                        <input type="text" id="k_fsd" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Available Water Depth (AWD)</label>
-                        <input type="text" id="k_awd" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                    <div class="col-span-2">
-                        <label class="block text-xs text-slate-400 mb-1">Gates Status</label>
-                        <input type="text" id="k_gates" class="w-full bg-navy-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-sky-500 outline-none">
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- WhatsApp Report Preview Box -->
-        <div class="bg-navy-900 border border-slate-800 rounded-2xl p-5">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                    <i class="fab fa-whatsapp text-emerald-400"></i> WhatsApp Message Preview
-                </h3>
-                <button onclick="copyWhatsAppReport()" class="text-xs font-semibold text-sky-400 hover:text-sky-300 transition">
-                    <i class="far fa-copy mr-1"></i> Copy Text
-                </button>
-            </div>
-            <pre id="whatsapp-preview" class="bg-navy-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-300 whitespace-pre-wrap overflow-x-auto leading-relaxed"></pre>
-        </div>
-    </main>
-
-    <!-- Hidden textarea for reliable clipboard copy inside iframes -->
-    <textarea id="clipboard-helper" class="fixed -top-full -left-full opacity-0"></textarea>
-
-    <!-- Firebase SDK & Application Logic -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Default Pre-populated Data (2026.12.27 08:00 AM)
-        const DEFAULT_DATA = {
-            reportDate: "2026.12.27 (08:00 AM)",
-            huruluwewa: {
-                ts: 55000,
-                fsd: "27.50 ft",
-                awd: "25.95 ft",
-                as: 49850.00,
-                rbmc: '17" - 162.04 cusec',
-                lbmc: "closed",
-                rfOffice: "0.00 mm",
-                rfCircuit: "02.30 mm"
-            },
-            manankattiya: {
-                ts: 4879.39,
-                fsd: `18'1"`,
-                awd: `15'1"`,
-                as: 3337.50,
-                gates: '4 Nos. Open (1")'
-            },
-            aluthdiulwewa: {
-                ts: 5875.03,
-                fsd: `22'9"`,
-                awd: `21'6"`,
-                as: 5250.00,
-                gates: "closed"
-            },
-            kiulekada: {
-                ts: 8400,
-                fsd: `23'`,
-                awd: `17'8"`,
-                as: 5410.00,
-                gates: 'open (10")'
-            }
-        };
-
-        let currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-        let db = null;
-        let auth = null;
-        let docRef = null;
-        let isFirebaseReady = false;
-
-        // Global UI helper functions
-        window.switchMode = function(mode) {
-            const tvView = document.getElementById('tv-view');
-            const editView = document.getElementById('edit-view');
-            const btnTv = document.getElementById('btn-tv-mode');
-            const btnEdit = document.getElementById('btn-edit-mode');
-
-            if (mode === 'tv') {
-                tvView.classList.remove('hidden');
-                editView.classList.add('hidden');
-                btnTv.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-sky-600 text-white shadow-md";
-                btnEdit.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white";
-                renderDashboard(currentData);
-            } else {
-                tvView.classList.add('hidden');
-                editView.classList.remove('hidden');
-                btnEdit.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-sky-600 text-white shadow-md";
-                btnTv.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white";
-                populateForm(currentData);
-                updateWhatsAppPreview(currentData);
-            }
-        };
-
-        function showToast(message, isError = false) {
-            const toast = document.getElementById('toast');
-            const msgEl = document.getElementById('toast-message');
-            const iconEl = document.getElementById('toast-icon');
-            const box = toast.firstElementChild;
-
-            msgEl.textContent = message;
-            if (isError) {
-                box.className = "bg-rose-600 text-white px-5 py-3 rounded-xl shadow-2xl border border-rose-400/50 flex items-center gap-3 font-medium";
-                iconEl.className = "fas fa-exclamation-circle text-lg";
-            } else {
-                box.className = "bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl border border-emerald-400/50 flex items-center gap-3 font-medium";
-                iconEl.className = "fas fa-check-circle text-lg";
-            }
-
-            toast.classList.remove('translate-y-24', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-y-24', 'opacity-0');
-            }, 3000);
+    const DEFAULT_DATA = {
+      date: "2026.12.27(08:00 AM)",
+      reservoirs: [
+        {
+          id: "huruluwewa",
+          name: "1. HURULUWEWA",
+          ts: "55,000 Ac.ft",
+          tsNum: 55000,
+          fsd: "27.50 ft",
+          awd: "25.95ft",
+          as: "49,850.00Ac.ft",
+          asNum: 49850,
+          sluiceRbmc: '17"-162.04 cusec',
+          sluiceLbmc: "closed",
+          rfOffice: "0.00mm",
+          rfCircuit: "02.30mm",
+          gates: ""
+        },
+        {
+          id: "manankattiya",
+          name: "2. MANANKATTIYA",
+          ts: "4,879.39 Ac.ft",
+          tsNum: 4879.39,
+          fsd: "18'1\"",
+          awd: "15'1\"",
+          as: "3,337.50Ac.ft",
+          asNum: 3337.5,
+          sluiceRbmc: "",
+          sluiceLbmc: "",
+          rfOffice: "",
+          rfCircuit: "",
+          gates: '4 Nos.Open(1")'
+        },
+        {
+          id: "aluthdiulwewa",
+          name: "3. ALUTHDIULWEWA",
+          ts: "5,875.03 Ac.ft",
+          tsNum: 5875.03,
+          fsd: "22'9\"",
+          awd: "21'6\"",
+          as: "5,250.00Ac.ft",
+          asNum: 5250,
+          sluiceRbmc: "",
+          sluiceLbmc: "",
+          rfOffice: "",
+          rfCircuit: "",
+          gates: "closed"
+        },
+        {
+          id: "kiulekada",
+          name: "4. KIULEKADA",
+          ts: "8,400 Ac.ft",
+          tsNum: 8400,
+          fsd: "23'",
+          awd: "17'8\"",
+          as: "5,410.00Ac.ft",
+          asNum: 5410,
+          sluiceRbmc: "",
+          sluiceLbmc: "",
+          rfOffice: "",
+          rfCircuit: "",
+          gates: 'open(10")'
         }
+      ]
+    };
 
-        function formatNumber(num, decimals = 2) {
-            const n = parseFloat(num);
-            if (isNaN(n)) return "0";
-            return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_DATA);
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    let state = loadLocal();
+    let tvScale = Number(localStorage.getItem(SCALE_KEY) || "0.85");
+    const syncBadge = document.getElementById("syncBadge");
+
+    function setBadge(text) {
+      syncBadge.textContent = text;
+    }
+
+    function applyScale() {
+      document.documentElement.style.setProperty("--tv-scale", String(tvScale));
+      localStorage.setItem(SCALE_KEY, String(tvScale));
+    }
+
+    async function fetchCloudData() {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("https://script.google.com/macros/s/AKfycbyrFXK6Zn3Etaas0gzUx81c0IfCp66t21K6eXrW0EvoejFqnvtqAaoFa_YMuZ2VpEHXzQ/exec")) {
+        setBadge("Local Mode");
+        return;
+      }
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + "?t=" + Date.now(), { cache: "no-store" });
+        const json = await res.json();
+        if (json && json.reservoirs && Array.isArray(json.reservoirs)) {
+          state = json;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderDashboard();
+          setBadge("Live Synced");
+        } else {
+          setBadge("Cloud Empty");
         }
+      } catch {
+        setBadge("Offline / Retry");
+      }
+    }
 
-        function formatTS(num) {
-            const n = parseFloat(num);
-            if (isNaN(n)) return "0";
-            return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-
-        function calcPercent(as, ts) {
-            const a = parseFloat(as) || 0;
-            const t = parseFloat(ts) || 1;
-            return Math.min(100, Math.max(0, (a / t) * 100));
-        }
-
-        function isOpenStatus(text) {
-            if (!text) return false;
-            const lower = text.toLowerCase();
-            return !lower.includes('closed') && !lower.includes('nil') && lower !== '0';
-        }
-
-        // Render the 2x2 TV Dashboard Grid
-        function renderDashboard(data) {
-            document.getElementById('header-report-date').textContent = data.reportDate;
-
-            const grid = document.getElementById('reservoir-grid');
-            
-            const hPct = calcPercent(data.huruluwewa.as, data.huruluwewa.ts);
-            const mPct = calcPercent(data.manankattiya.as, data.manankattiya.ts);
-            const aPct = calcPercent(data.aluthdiulwewa.as, data.aluthdiulwewa.ts);
-            const kPct = calcPercent(data.kiulekada.as, data.kiulekada.ts);
-
-            const makeCard = (index, name, ts, as, fsd, awd, pct, badgesHtml) => {
-                const barClass = pct >= 85 ? 'water-bar-high' : (pct < 40 ? 'water-bar-critical' : 'water-bar-fill');
-                const pctColor = pct >= 85 ? 'text-cyan-300' : (pct < 40 ? 'text-amber-400' : 'text-sky-400');
-
-                return `
-                <div class="bg-gradient-to-br from-navy-900 to-navy-800/90 rounded-2xl border border-slate-700/70 p-4 sm:p-5 lg:p-6 flex flex-col justify-between shadow-2xl relative overflow-hidden">
-                    <!-- Decorative top glow -->
-                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-sky-500/60 to-transparent"></div>
-                    
-                    <!-- Card Header: Name & Percentage -->
-                    <div class="flex items-start justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-navy-950 border border-slate-700 flex items-center justify-center font-mono font-bold text-sky-400 text-sm">${index}</span>
-                            <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">${name}</h2>
-                        </div>
-                        <div class="text-right">
-                            <span class="font-mono text-3xl sm:text-4xl lg:text-5xl font-bold ${pctColor} leading-none">${pct.toFixed(1)}%</span>
-                            <div class="text-[10px] sm:text-xs uppercase tracking-wider text-slate-400 font-semibold mt-0.5">Capacity</div>
-                        </div>
-                    </div>
-
-                    <!-- Visual Water Progress Bar -->
-                    <div class="w-full h-5 sm:h-6 bg-navy-950 rounded-full overflow-hidden border border-slate-700/80 p-0.5 mb-4 shadow-inner">
-                        <div class="h-full rounded-full ${barClass}" style="width: ${pct.toFixed(1)}%"></div>
-                    </div>
-
-                    <!-- Main Metrics: Storage & Depth -->
-                    <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-4">
-                        <!-- Storage Box -->
-                        <div class="bg-navy-950/70 rounded-xl p-3 border border-slate-800/80">
-                            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">
-                                <i class="fas fa-database text-sky-500 mr-1"></i> Storage (Ac.ft)
-                            </div>
-                            <div class="flex items-baseline justify-between flex-wrap gap-1">
-                                <div>
-                                    <span class="text-xs text-slate-400 block">Available (AS)</span>
-                                    <span class="font-mono text-lg sm:text-xl lg:text-2xl font-bold text-white">${formatNumber(as, 2)}</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-xs text-slate-500 block">Total (TS)</span>
-                                    <span class="font-mono text-sm sm:text-base font-semibold text-slate-300">${formatTS(ts)}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Depth Box -->
-                        <div class="bg-navy-950/70 rounded-xl p-3 border border-slate-800/80">
-                            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">
-                                <i class="fas fa-ruler-vertical text-cyan-500 mr-1"></i> Water Depth
-                            </div>
-                            <div class="flex items-baseline justify-between flex-wrap gap-1">
-                                <div>
-                                    <span class="text-xs text-slate-400 block">Available (AWD)</span>
-                                    <span class="font-mono text-lg sm:text-xl lg:text-2xl font-bold text-cyan-300">${awd}</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-xs text-slate-500 block">Full (FSD)</span>
-                                    <span class="font-mono text-sm sm:text-base font-semibold text-slate-300">${fsd}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Footer Badges (Sluice / Gates / Rainfall) -->
-                    <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-700/50">
-                        ${badgesHtml}
-                    </div>
-                </div>`;
-            };
-
-            // Badges for Huruluwewa
-            const hBadges = `
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border ${isOpenStatus(data.huruluwewa.rbmc) ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-slate-800/80 text-slate-400 border-slate-700'}">
-                    <span class="w-2 h-2 rounded-full ${isOpenStatus(data.huruluwewa.rbmc) ? 'bg-amber-400 animate-pulse' : 'bg-slate-500'}"></span>
-                    RBMC: <span class="font-mono">${data.huruluwewa.rbmc}</span>
-                </div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border ${isOpenStatus(data.huruluwewa.lbmc) ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-slate-800/80 text-slate-400 border-slate-700'}">
-                    <span class="w-2 h-2 rounded-full ${isOpenStatus(data.huruluwewa.lbmc) ? 'bg-amber-400 animate-pulse' : 'bg-slate-500'}"></span>
-                    LBMC: <span class="font-mono">${data.huruluwewa.lbmc}</span>
-                </div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/30 ml-auto">
-                    <i class="fas fa-cloud-rain"></i> RF Office: <span class="font-mono">${data.huruluwewa.rfOffice}</span> | Circuit: <span class="font-mono">${data.huruluwewa.rfCircuit}</span>
-                </div>
-            `;
-
-            // Helper badge for single gate tanks
-            const makeGateBadge = (gatesText) => {
-                const open = isOpenStatus(gatesText);
-                return `
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border ${open ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'}">
-                        <span class="w-2 h-2 rounded-full ${open ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}"></span>
-                        Gates: <span class="font-mono">${gatesText}</span>
-                    </div>
-                `;
-            };
-
-            grid.innerHTML = 
-                makeCard(1, "HURULUWEWA", data.huruluwewa.ts, data.huruluwewa.as, data.huruluwewa.fsd, data.huruluwewa.awd, hPct, hBadges) +
-                makeCard(2, "MANANKATTIYA", data.manankattiya.ts, data.manankattiya.as, data.manankattiya.fsd, data.manankattiya.awd, mPct, makeGateBadge(data.manankattiya.gates)) +
-                makeCard(3, "ALUTHDIULWEWA", data.aluthdiulwewa.ts, data.aluthdiulwewa.as, data.aluthdiulwewa.fsd, data.aluthdiulwewa.awd, aPct, makeGateBadge(data.aluthdiulwewa.gates)) +
-                makeCard(4, "KIULEKADA", data.kiulekada.ts, data.kiulekada.as, data.kiulekada.fsd, data.kiulekada.awd, kPct, makeGateBadge(data.kiulekada.gates));
-        }
-
-        // Populate form inputs
-        function populateForm(data) {
-            document.getElementById('input-reportDate').value = data.reportDate;
-
-            document.getElementById('h_ts').value = data.huruluwewa.ts;
-            document.getElementById('h_as').value = data.huruluwewa.as;
-            document.getElementById('h_fsd').value = data.huruluwewa.fsd;
-            document.getElementById('h_awd').value = data.huruluwewa.awd;
-            document.getElementById('h_rbmc').value = data.huruluwewa.rbmc;
-            document.getElementById('h_lbmc').value = data.huruluwewa.lbmc;
-            document.getElementById('h_rfOffice').value = data.huruluwewa.rfOffice;
-            document.getElementById('h_rfCircuit').value = data.huruluwewa.rfCircuit;
-
-            document.getElementById('m_ts').value = data.manankattiya.ts;
-            document.getElementById('m_as').value = data.manankattiya.as;
-            document.getElementById('m_fsd').value = data.manankattiya.fsd;
-            document.getElementById('m_awd').value = data.manankattiya.awd;
-            document.getElementById('m_gates').value = data.manankattiya.gates;
-
-            document.getElementById('a_ts').value = data.aluthdiulwewa.ts;
-            document.getElementById('a_as').value = data.aluthdiulwewa.as;
-            document.getElementById('a_fsd').value = data.aluthdiulwewa.fsd;
-            document.getElementById('a_awd').value = data.aluthdiulwewa.awd;
-            document.getElementById('a_gates').value = data.aluthdiulwewa.gates;
-
-            document.getElementById('k_ts').value = data.kiulekada.ts;
-            document.getElementById('k_as').value = data.kiulekada.as;
-            document.getElementById('k_fsd').value = data.kiulekada.fsd;
-            document.getElementById('k_awd').value = data.kiulekada.awd;
-            document.getElementById('k_gates').value = data.kiulekada.gates;
-        }
-
-        // Read form inputs into data object
-        function getFormData() {
-            return {
-                reportDate: document.getElementById('input-reportDate').value.trim(),
-                huruluwewa: {
-                    ts: parseFloat(document.getElementById('h_ts').value) || 0,
-                    as: parseFloat(document.getElementById('h_as').value) || 0,
-                    fsd: document.getElementById('h_fsd').value.trim(),
-                    awd: document.getElementById('h_awd').value.trim(),
-                    rbmc: document.getElementById('h_rbmc').value.trim(),
-                    lbmc: document.getElementById('h_lbmc').value.trim(),
-                    rfOffice: document.getElementById('h_rfOffice').value.trim(),
-                    rfCircuit: document.getElementById('h_rfCircuit').value.trim()
-                },
-                manankattiya: {
-                    ts: parseFloat(document.getElementById('m_ts').value) || 0,
-                    as: parseFloat(document.getElementById('m_as').value) || 0,
-                    fsd: document.getElementById('m_fsd').value.trim(),
-                    awd: document.getElementById('m_awd').value.trim(),
-                    gates: document.getElementById('m_gates').value.trim()
-                },
-                aluthdiulwewa: {
-                    ts: parseFloat(document.getElementById('a_ts').value) || 0,
-                    as: parseFloat(document.getElementById('a_as').value) || 0,
-                    fsd: document.getElementById('a_fsd').value.trim(),
-                    awd: document.getElementById('a_awd').value.trim(),
-                    gates: document.getElementById('a_gates').value.trim()
-                },
-                kiulekada: {
-                    ts: parseFloat(document.getElementById('k_ts').value) || 0,
-                    as: parseFloat(document.getElementById('k_as').value) || 0,
-                    fsd: document.getElementById('k_fsd').value.trim(),
-                    awd: document.getElementById('k_awd').value.trim(),
-                    gates: document.getElementById('k_gates').value.trim()
-                }
-            };
-        }
-
-        // Format exact WhatsApp report message
-        function generateWhatsAppText(d) {
-            return `[ DAILY RESERVOIR WATER LEVEL & DISCHARGE REPORT ]
-
-Date: ${d.reportDate}
-───────────────
-1. HURULUWEWA
-───────────────
-• Total Storage (TS): *${formatTS(d.huruluwewa.ts)} Ac.ft* 
-• Full Supply Depth (FSD): *${d.huruluwewa.fsd}* 
-
-• Available Water Depth (AWD): ${d.huruluwewa.awd}
-• Available Storage (AS): ${formatNumber(d.huruluwewa.as, 2)} Ac.ft
-
-• Sluice Discharges:
-RBMC: ${d.huruluwewa.rbmc} 
-LBMC: ${d.huruluwewa.lbmc}
-
-• Rainfall (RF):
-Office: ${d.huruluwewa.rfOffice}
-Circuit: ${d.huruluwewa.rfCircuit}
-
-───────────────
-2. MANANKATTIYA
-───────────────
-• Total Storage (TS): *${formatTS(d.manankattiya.ts)} Ac.ft* 
-• Full Supply Depth (FSD): *${d.manankattiya.fsd}* 
-
-• Available Water Depth (AWD): ${d.manankattiya.awd}
-• Available Storage (AS): ${formatNumber(d.manankattiya.as, 2)} Ac.ft
-• Gates: ${d.manankattiya.gates}
-
-───────────────
-3. ALUTHDIULWEWA
-───────────────
-• Total Storage (TS): *${formatTS(d.aluthdiulwewa.ts)} Ac.ft* 
-• Full Supply Depth (FSD): *${d.aluthdiulwewa.fsd}* 
-
-• Available Water Depth (AWD): ${d.aluthdiulwewa.awd}
-• Available Storage (AS): ${formatNumber(d.aluthdiulwewa.as, 2)} Ac.ft
-• Gates: ${d.aluthdiulwewa.gates}
-
-───────────────
-4. KIULEKADA
-───────────────
-• Total Storage (TS): *${formatTS(d.kiulekada.ts)} Ac.ft* 
-• Full Supply Depth (FSD): *${d.kiulekada.fsd}* 
-
-• Available Water Depth (AWD): ${d.kiulekada.awd}
-• Available Storage (AS): ${formatNumber(d.kiulekada.as, 2)} Ac.ft
-• Gates: ${d.kiulekada.gates}`;
-        }
-
-        function updateWhatsAppPreview(data) {
-            document.getElementById('whatsapp-preview').textContent = generateWhatsAppText(data);
-        }
-
-        window.copyWhatsAppReport = function() {
-            const data = document.getElementById('edit-view').classList.contains('hidden') ? currentData : getFormData();
-            const text = generateWhatsAppText(data);
-            const helper = document.getElementById('clipboard-helper');
-            helper.value = text;
-            helper.select();
-            try {
-                document.execCommand('copy');
-                showToast("WhatsApp report copied to clipboard!");
-            } catch (err) {
-                showToast("Failed to copy report.", true);
-            }
-        };
-
-        // Save data to Firebase Firestore
-        window.saveData = async function() {
-            const newData = getFormData();
-            currentData = newData;
-            updateWhatsAppPreview(newData);
-            renderDashboard(newData);
-
-            const saveBtn = document.getElementById('save-btn');
-            saveBtn.disabled = true;
-            saveBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Saving...`;
-
-            if (isFirebaseReady && docRef) {
-                try {
-                    await setDoc(docRef, newData);
-                    showToast("Data saved & synced to Smart TV!");
-                } catch (e) {
-                    console.error("Save error:", e);
-                    showToast("Error syncing to cloud. Updated locally.", true);
-                }
-            } else {
-                showToast("Updated locally (Add Firebase Config for Live Sync).");
-            }
-
-            saveBtn.disabled = false;
-            saveBtn.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Save & Sync Live`;
-        };
-
-        // Live Clock Updater
-        function startClock() {
-            const update = () => {
-                const now = new Date();
-                document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-                document.getElementById('live-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-            };
-            update();
-            setInterval(update, 1000);
-        }
-
-        // Initialize Firebase (Paste your Firebase Web App config below)
-        async function initFirebase() {
-            try {
-                const firebaseConfig = {
-                    apiKey: "YOUR_API_KEY",
-                    authDomain: "YOUR_PROJECT.firebaseapp.com",
-                    projectId: "YOUR_PROJECT_ID",
-                    storageBucket: "YOUR_PROJECT.firebasestorage.app",
-                    messagingSenderId: "YOUR_SENDER_ID",
-                    appId: "YOUR_APP_ID"
-                };
-
-                // Skip Firebase init if placeholder values are still present
-                if (firebaseConfig.apiKey === "YOUR_API_KEY") {
-                    console.warn("Firebase config not set yet. Running in local preview mode.");
-                    return;
-                }
-
-                const appId = "reservoir-dashboard";
-
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                await signInAnonymously(auth);
-
-                docRef = doc(db, "artifacts", appId, "public", "data", "reservoirReports", "latest");
-                isFirebaseReady = true;
-
-                onSnapshot(docRef, (snap) => {
-                    if (snap.exists()) {
-                        currentData = snap.data();
-                        renderDashboard(currentData);
-                        if (!document.getElementById("edit-view").classList.contains("hidden")) {
-                            populateForm(currentData);
-                            updateWhatsAppPreview(currentData);
-                        }
-                    } else {
-                        setDoc(docRef, DEFAULT_DATA).catch((e) => console.error("Seed error:", e));
-                    }
-                }, (error) => {
-                    console.error("Snapshot error:", error);
-                });
-            } catch (err) {
-                console.error("Firebase init failed:", err);
-            }
-        }
-
-        // Live preview update when typing in form
-        document.getElementById('edit-view').addEventListener('input', () => {
-            updateWhatsAppPreview(getFormData());
+    async function saveCloudData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_APPS_SCRIPT_URL_HERE")) {
+        setBadge("Saved Local");
+        return;
+      }
+      setBadge("Syncing...");
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(data)
         });
+        setBadge("Live Synced");
+      } catch {
+        setBadge("Sync Failed");
+      }
+    }
 
-        // Boot up
-        window.onload = function() {
-            startClock();
-            renderDashboard(currentData);
-            populateForm(currentData);
-            updateWhatsAppPreview(currentData);
-            initFirebase();
-        };
-    </script>
+    function toNum(str, fallback) {
+      if (!str) return fallback;
+      const cleaned = String(str).replace(/,/g, "").match(/[\d.]+/);
+      return cleaned ? Number(cleaned[0]) : fallback;
+    }
+
+    function cleanStars(s) {
+      return String(s || "").replace(/\*/g, "").trim();
+    }
+
+    function parseWhatsAppText(rawText) {
+      const next = structuredClone(state);
+      const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+      const dateLine = lines.find((l) => /^Date\s*:/i.test(l));
+      if (dateLine) next.date = dateLine.replace(/^Date\s*:/i, "").trim();
+
+      const keyMap = { huruluwewa: 0, manankattiya: 1, aluthdiulwewa: 2, kiulekada: 3 };
+      let currentIdx = -1;
+
+      for (const line of lines) {
+        const lower = line.toLowerCase();
+        for (const key of Object.keys(keyMap)) {
+          if (lower.includes(key)) currentIdx = keyMap[key];
+        }
+        if (currentIdx === -1) continue;
+        const r = next.reservoirs[currentIdx];
+
+        let m;
+        if ((m = line.match(/Total Storage\s*\(TS\)\s*:\s*(.+)/i))) {
+          r.ts = cleanStars(m[1]); r.tsNum = toNum(r.ts, r.tsNum);
+        } else if ((m = line.match(/Full Supply Depth\s*\(FSD\)\s*:\s*(.+)/i))) {
+          r.fsd = cleanStars(m[1]);
+        } else if ((m = line.match(/Available Water Depth\s*\(AWD\)\s*:\s*(.+)/i))) {
+          r.awd = cleanStars(m[1]);
+        } else if ((m = line.match(/Available Storage\s*\(AS\)\s*:\s*(.+)/i))) {
+          r.as = cleanStars(m[1]); r.asNum = toNum(r.as, r.asNum);
+        } else if ((m = line.match(/^RBMC\s*:\s*(.+)/i))) {
+          r.sluiceRbmc = cleanStars(m[1]);
+        } else if ((m = line.match(/^LBMC\s*:\s*(.+)/i))) {
+          r.sluiceLbmc = cleanStars(m[1]);
+        } else if ((m = line.match(/^Office\s*:\s*(.+)/i))) {
+          r.rfOffice = cleanStars(m[1]);
+        } else if ((m = line.match(/^Circuit\s*:\s*(.+)/i))) {
+          r.rfCircuit = cleanStars(m[1]);
+        } else if ((m = line.match(/Gates?\s*:\s*(.+)/i))) {
+          r.gates = cleanStars(m[1]);
+        }
+      }
+      return next;
+    }
+
+    function buildWhatsAppText(d) {
+      const [h, m, a, k] = d.reservoirs;
+      return [
+        "[ DAILY RESERVERVOIR WATER LEVEL & DISCHARGE REPORT ]",
+        `Date: ${d.date}`,
+        "───────────────",
+        h.name,
+        "───────────────",
+        `• Total Storage (TS): *${h.ts}*`,
+        `• Full Supply Depth (FSD): *${h.fsd}*`,
+        `• Available Water Depth (AWD): ${h.awd}`,
+        `• Available Storage (AS): ${h.as}`,
+        "• Sluice Discharges:",
+        `RBMC: ${h.sluiceRbmc}`,
+        `LBMC: ${h.sluiceLbmc}`,
+        "• Rainfall (RF):",
+        `Office: ${h.rfOffice}`,
+        `Circuit: ${h.rfCircuit}`,
+        "───────────────",
+        m.name,
+        "───────────────",
+        `• Total Storage (TS): *${m.ts}*`,
+        `• Full Supply Depth (FSD): *${m.fsd}*`,
+        `• Available Water Depth (AWD): ${m.awd}`,
+        `• Available Storage (AS): ${m.as}`,
+        `• Gates: ${m.gates}`,
+        "───────────────",
+        a.name,
+        "───────────────",
+        `• Total Storage (TS): *${a.ts}*`,
+        `• Full Supply Depth (FSD): *${a.fsd}*`,
+        `• Available Water Depth (AWD): ${a.awd}`,
+        `• Available Storage (AS): ${a.as}`,
+        `• Gates : ${a.gates}`,
+        "───────────────",
+        k.name,
+        "───────────────",
+        `• Total Storage (TS): *${k.ts}*`,
+        `• Full Supply Depth (FSD): *${k.fsd}*`,
+        `• Available Water Depth (AWD): ${k.awd}`,
+        `• Available Storage (AS): ${k.as}`,
+        `• Gates : ${k.gates}`
+      ].join("\n");
+    }
+
+    function pctOf(r) {
+      if (!r.tsNum || r.tsNum <= 0) return 0;
+      return Math.max(0, Math.min(100, (r.asNum / r.tsNum) * 100));
+    }
+
+    function renderDashboard() {
+      document.getElementById("reportDateDisplay").textContent = `Date: ${state.date}`;
+      document.getElementById("cardsGrid").innerHTML = state.reservoirs.map((r) => {
+        const pct = pctOf(r).toFixed(1);
+        const extraLines = r.id === "huruluwewa"
+          ? `Sluice — RBMC: <strong>${r.sluiceRbmc}</strong> | LBMC: <strong>${r.sluiceLbmc}</strong><br>Rainfall — Office: <strong>${r.rfOffice}</strong> | Circuit: <strong>${r.rfCircuit}</strong>`
+          : `Gates: <strong>${r.gates}</strong>`;
+
+        return `
+          <article class="card">
+            <div class="card-head">
+              <h2>${r.name}</h2>
+              <div class="pct">${pct}%</div>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="metrics">
+              <div class="metric"><span>TS:</span> <strong>${r.ts}</strong></div>
+              <div class="metric"><span>AS:</span> <strong>${r.as}</strong></div>
+              <div class="metric"><span>FSD:</span> <strong>${r.fsd}</strong></div>
+              <div class="metric"><span>AWD:</span> <strong>${r.awd}</strong></div>
+            </div>
+            <div class="extra">${extraLines}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderEditor() {
+      document.getElementById("inDate").value = state.date;
+      document.getElementById("formGrid").innerHTML = state.reservoirs.map((r, i) => `
+        <div class="box">
+          <h3>${r.name}</h3>
+          <label>TS Text</label><input data-i="${i}" data-k="ts" value="${r.ts}" />
+          <label>TS Number</label><input data-i="${i}" data-k="tsNum" type="number" step="any" value="${r.tsNum}" />
+          <label>AS Text</label><input data-i="${i}" data-k="as" value="${r.as}" />
+          <label>AS Number</label><input data-i="${i}" data-k="asNum" type="number" step="any" value="${r.asNum}" />
+          <label>FSD</label><input data-i="${i}" data-k="fsd" value="${r.fsd}" />
+          <label>AWD</label><input data-i="${i}" data-k="awd" value="${r.awd}" />
+          ${r.id === "huruluwewa" ? `
+            <label>RBMC</label><input data-i="${i}" data-k="sluiceRbmc" value="${r.sluiceRbmc}" />
+            <label>LBMC</label><input data-i="${i}" data-k="sluiceLbmc" value="${r.sluiceLbmc}" />
+            <label>RF Office</label><input data-i="${i}" data-k="rfOffice" value="${r.rfOffice}" />
+            <label>RF Circuit</label><input data-i="${i}" data-k="rfCircuit" value="${r.rfCircuit}" />
+          ` : `
+            <label>Gates</label><input data-i="${i}" data-k="gates" value="${r.gates}" />
+          `}
+        </div>
+      `).join("");
+    }
+
+    function switchView(mode) {
+      const dash = document.getElementById("dashboardView");
+      const ed = document.getElementById("editorView");
+      if (mode === "editor") {
+        renderEditor();
+        dash.classList.add("hidden");
+        ed.classList.add("active");
+      } else {
+        ed.classList.remove("active");
+        dash.classList.remove("hidden");
+        renderDashboard();
+      }
+    }
+
+    document.getElementById("btnDashboard").onclick = () => switchView("dashboard");
+    document.getElementById("btnEditor").onclick = () => switchView("editor");
+    document.getElementById("btnZoomOut").onclick = () => { tvScale = Math.max(0.65, Number((tvScale - 0.05).toFixed(2))); applyScale(); };
+    document.getElementById("btnZoomIn").onclick = () => { tvScale = Math.min(1.2, Number((tvScale + 0.05).toFixed(2))); applyScale(); };
+    document.getElementById("btnFullscreen").onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+
+    document.getElementById("btnParseApply").onclick = async () => {
+      const raw = document.getElementById("waPasteInput").value.trim();
+      if (!raw) return;
+      state = parseWhatsAppText(raw);
+      await saveCloudData(state);
+      switchView("dashboard");
+    };
+
+    document.getElementById("btnLoadCurrentWa").onclick = () => {
+      document.getElementById("waPasteInput").value = buildWhatsAppText(state);
+    };
+
+    document.getElementById("btnSave").onclick = async () => {
+      state.date = document.getElementById("inDate").value.trim() || state.date;
+      document.querySelectorAll("#formGrid input").forEach((inp) => {
+        const i = Number(inp.dataset.i);
+        const k = inp.dataset.k;
+        state.reservoirs[i][k] = k.endsWith("Num") ? Number(inp.value) || 0 : inp.value;
+      });
+      await saveCloudData(state);
+      document.getElementById("statusMsg").textContent = "Saved & Synced to TV!";
+      switchView("dashboard");
+    };
+
+    document.getElementById("btnReset").onclick = async () => {
+      state = structuredClone(DEFAULT_DATA);
+      await saveCloudData(state);
+      renderEditor();
+      document.getElementById("statusMsg").textContent = "Reset to default.";
+    };
+
+    document.getElementById("btnCopyWa").onclick = async () => {
+      const text = buildWhatsAppText(state);
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("WhatsApp report copied!");
+      } catch {
+        switchView("editor");
+        document.getElementById("waPasteInput").value = text;
+      }
+    };
+
+    applyScale();
+    renderDashboard();
+    fetchCloudData();
+    // තත්පර 15කට වරක් TV එකේ දත්ත auto sync වේ
+    setInterval(fetchCloudData, 15000);
+  </script>
 </body>
 </html>
