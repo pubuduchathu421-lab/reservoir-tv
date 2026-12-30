@@ -148,6 +148,7 @@
       font-size: 0.8rem;
       line-height: 1.4;
       color: #dbeafe;
+      word-break: break-word;
     }
 
     .editor {
@@ -266,8 +267,7 @@
   </section>
 
   <script>
-    // මෙතනට ඔබේ Google Apps Script Web App URL එක paste කරන්න:
-    const APPS_SCRIPT_URL = "YOUR_APPS_SCRIPT_URL_HERE";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxb1x_XmkepDDrlpf3nWHpO_xDbxZct45JyJUB-6zNY6IVcLtKrOg64AxqVWt14D94M6A/exec";
 
     const STORAGE_KEY = "irrigation_reservoir_report_v3";
     const SCALE_KEY = "irrigation_tv_scale_v1";
@@ -338,6 +338,14 @@
       ]
     };
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -361,7 +369,7 @@
     }
 
     async function fetchCloudData() {
-      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("https://script.google.com/macros/s/AKfycbyrFXK6Zn3Etaas0gzUx81c0IfCp66t21K6eXrW0EvoejFqnvtqAaoFa_YMuZ2VpEHXzQ/exec")) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_APPS_SCRIPT_URL_HERE")) {
         setBadge("Local Mode");
         return;
       }
@@ -507,21 +515,21 @@
       document.getElementById("cardsGrid").innerHTML = state.reservoirs.map((r) => {
         const pct = pctOf(r).toFixed(1);
         const extraLines = r.id === "huruluwewa"
-          ? `Sluice — RBMC: <strong>${r.sluiceRbmc}</strong> | LBMC: <strong>${r.sluiceLbmc}</strong><br>Rainfall — Office: <strong>${r.rfOffice}</strong> | Circuit: <strong>${r.rfCircuit}</strong>`
-          : `Gates: <strong>${r.gates}</strong>`;
+          ? `Sluice — RBMC: <strong>${escapeHtml(r.sluiceRbmc)}</strong> | LBMC: <strong>${escapeHtml(r.sluiceLbmc)}</strong><br>Rainfall — Office: <strong>${escapeHtml(r.rfOffice)}</strong> | Circuit: <strong>${escapeHtml(r.rfCircuit)}</strong>`
+          : `Gates: <strong>${escapeHtml(r.gates)}</strong>`;
 
         return `
           <article class="card">
             <div class="card-head">
-              <h2>${r.name}</h2>
+              <h2>${escapeHtml(r.name)}</h2>
               <div class="pct">${pct}%</div>
             </div>
             <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
             <div class="metrics">
-              <div class="metric"><span>TS:</span> <strong>${r.ts}</strong></div>
-              <div class="metric"><span>AS:</span> <strong>${r.as}</strong></div>
-              <div class="metric"><span>FSD:</span> <strong>${r.fsd}</strong></div>
-              <div class="metric"><span>AWD:</span> <strong>${r.awd}</strong></div>
+              <div class="metric"><span>TS:</span> <strong>${escapeHtml(r.ts)}</strong></div>
+              <div class="metric"><span>AS:</span> <strong>${escapeHtml(r.as)}</strong></div>
+              <div class="metric"><span>FSD:</span> <strong>${escapeHtml(r.fsd)}</strong></div>
+              <div class="metric"><span>AWD:</span> <strong>${escapeHtml(r.awd)}</strong></div>
             </div>
             <div class="extra">${extraLines}</div>
           </article>
@@ -533,20 +541,20 @@
       document.getElementById("inDate").value = state.date;
       document.getElementById("formGrid").innerHTML = state.reservoirs.map((r, i) => `
         <div class="box">
-          <h3>${r.name}</h3>
-          <label>TS Text</label><input data-i="${i}" data-k="ts" value="${r.ts}" />
-          <label>TS Number</label><input data-i="${i}" data-k="tsNum" type="number" step="any" value="${r.tsNum}" />
-          <label>AS Text</label><input data-i="${i}" data-k="as" value="${r.as}" />
-          <label>AS Number</label><input data-i="${i}" data-k="asNum" type="number" step="any" value="${r.asNum}" />
-          <label>FSD</label><input data-i="${i}" data-k="fsd" value="${r.fsd}" />
-          <label>AWD</label><input data-i="${i}" data-k="awd" value="${r.awd}" />
+          <h3>${escapeHtml(r.name)}</h3>
+          <label>TS Text</label><input data-i="${i}" data-k="ts" value="${escapeHtml(r.ts)}" />
+          <label>TS Number</label><input data-i="${i}" data-k="tsNum" type="number" step="any" value="${escapeHtml(r.tsNum)}" />
+          <label>AS Text</label><input data-i="${i}" data-k="as" value="${escapeHtml(r.as)}" />
+          <label>AS Number</label><input data-i="${i}" data-k="asNum" type="number" step="any" value="${escapeHtml(r.asNum)}" />
+          <label>FSD</label><input data-i="${i}" data-k="fsd" value="${escapeHtml(r.fsd)}" />
+          <label>AWD</label><input data-i="${i}" data-k="awd" value="${escapeHtml(r.awd)}" />
           ${r.id === "huruluwewa" ? `
-            <label>RBMC</label><input data-i="${i}" data-k="sluiceRbmc" value="${r.sluiceRbmc}" />
-            <label>LBMC</label><input data-i="${i}" data-k="sluiceLbmc" value="${r.sluiceLbmc}" />
-            <label>RF Office</label><input data-i="${i}" data-k="rfOffice" value="${r.rfOffice}" />
-            <label>RF Circuit</label><input data-i="${i}" data-k="rfCircuit" value="${r.rfCircuit}" />
+            <label>RBMC</label><input data-i="${i}" data-k="sluiceRbmc" value="${escapeHtml(r.sluiceRbmc)}" />
+            <label>LBMC</label><input data-i="${i}" data-k="sluiceLbmc" value="${escapeHtml(r.sluiceLbmc)}" />
+            <label>RF Office</label><input data-i="${i}" data-k="rfOffice" value="${escapeHtml(r.rfOffice)}" />
+            <label>RF Circuit</label><input data-i="${i}" data-k="rfCircuit" value="${escapeHtml(r.rfCircuit)}" />
           ` : `
-            <label>Gates</label><input data-i="${i}" data-k="gates" value="${r.gates}" />
+            <label>Gates</label><input data-i="${i}" data-k="gates" value="${escapeHtml(r.gates)}" />
           `}
         </div>
       `).join("");
@@ -620,7 +628,6 @@
     applyScale();
     renderDashboard();
     fetchCloudData();
-    // තත්පර 15කට වරක් TV එකේ දත්ත auto sync වේ
     setInterval(fetchCloudData, 15000);
   </script>
 </body>
