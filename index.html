@@ -14,18 +14,23 @@
       --accent: #22d3ee;
       --accent-2: #38bdf8;
       --ok: #34d399;
-      --tv-scale: 1.08;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+    }
 
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: radial-gradient(circle at top, #102a4c 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
-      padding: 12px 16px;
-      font-size: calc(15px * var(--tv-scale));
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .topbar {
@@ -33,17 +38,17 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       background: rgba(14, 34, 61, 0.94);
       border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 10px 16px;
-      margin-bottom: 12px;
+      border-radius: 14px;
+      padding: 12px 20px;
+      flex-shrink: 0;
     }
 
     .title-wrap h1 {
-      font-size: 1.2rem;
-      letter-spacing: 0.4px;
+      font-size: clamp(1.15rem, 1.8vw, 1.75rem);
+      letter-spacing: 0.5px;
       color: var(--accent);
     }
 
@@ -51,44 +56,45 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       color: var(--muted);
-      font-size: 0.92rem;
-      margin-top: 4px;
+      font-size: clamp(0.95rem, 1.25vw, 1.2rem);
+      margin-top: 5px;
     }
 
     .live-clock {
       color: #ffffff;
       font-weight: 700;
-      background: rgba(8, 145, 178, 0.25);
-      border: 1px solid rgba(34, 211, 238, 0.45);
-      padding: 2px 9px;
+      background: rgba(8, 145, 178, 0.28);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      padding: 3px 12px;
       border-radius: 999px;
     }
 
     .sync-badge {
       display: inline-block;
-      font-size: 0.78rem;
-      padding: 2px 8px;
+      font-size: clamp(0.85rem, 1.05vw, 1.05rem);
+      font-weight: 600;
+      padding: 3px 11px;
       border-radius: 999px;
       background: rgba(52, 211, 153, 0.16);
       color: var(--ok);
-      border: 1px solid rgba(52, 211, 153, 0.4);
+      border: 1px solid rgba(52, 211, 153, 0.45);
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 8px;
     }
 
     button {
       background: #163359;
       color: var(--text);
       border: 1px solid #2d5b96;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.86rem;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: clamp(0.9rem, 1.1vw, 1.08rem);
       font-weight: 600;
       cursor: pointer;
     }
@@ -97,40 +103,60 @@
     button.primary { background: #0891b2; border-color: #22d3ee; color: #fff; }
     button.primary:hover { background: #0e7490; }
 
+    .dashboard {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
     .grid {
+      flex: 1;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 16px;
     }
 
     @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
+      .grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+      }
     }
 
     .card {
       background: linear-gradient(180deg, rgba(16, 40, 72, 0.96), rgba(9, 23, 43, 0.99));
       border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      padding: 15px 18px;
+      border-radius: 16px;
+      padding: 20px 24px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     .card-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      border-bottom: 1px solid rgba(147, 178, 212, 0.22);
-      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(147, 178, 212, 0.24);
+      padding-bottom: 10px;
     }
 
-    .card-head h2 { font-size: 1.2rem; color: #fff; }
-    .pct { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+    .card-head h2 {
+      font-size: clamp(1.3rem, 2vw, 2rem);
+      color: #fff;
+    }
+
+    .pct {
+      font-size: clamp(1.25rem, 1.9vw, 1.85rem);
+      font-weight: 700;
+      color: var(--accent);
+    }
 
     .bar-wrap {
       width: 100%;
-      height: 12px;
+      height: 16px;
       background: #06101f;
       border-radius: 999px;
       overflow: hidden;
@@ -146,29 +172,31 @@
     .metrics {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 14px;
-      font-size: 0.98rem;
+      gap: 10px 20px;
+      font-size: clamp(1.08rem, 1.55vw, 1.55rem);
     }
 
     .metric span { color: var(--muted); }
     .metric strong { color: #fff; font-weight: 600; }
 
     .extra {
-      background: rgba(6, 17, 34, 0.78);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.94rem;
-      line-height: 1.5;
+      background: rgba(6, 17, 34, 0.8);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: clamp(1rem, 1.4vw, 1.38rem);
+      line-height: 1.55;
       color: #dbeafe;
       word-break: break-word;
     }
 
     .editor {
       display: none;
+      flex: 1;
       background: rgba(14, 34, 61, 0.96);
       border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px;
+      overflow-y: auto;
     }
 
     .editor.active { display: block; }
@@ -178,17 +206,17 @@
       background: #08172b;
       border: 1px solid #26538a;
       border-radius: 10px;
-      padding: 12px;
+      padding: 14px;
       margin-bottom: 14px;
     }
 
-    .paste-box h3 { color: var(--accent); font-size: 1rem; margin-bottom: 6px; }
-    .paste-box p { color: var(--muted); font-size: 0.86rem; margin-bottom: 8px; }
+    .paste-box h3 { color: var(--accent); font-size: 1.05rem; margin-bottom: 6px; }
+    .paste-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
       margin-top: 10px;
     }
 
@@ -196,41 +224,41 @@
       background: #09182d;
       border: 1px solid #1d3c66;
       border-radius: 10px;
-      padding: 11px;
+      padding: 12px;
     }
 
-    .box h3 { color: var(--accent); margin-bottom: 6px; font-size: 0.95rem; }
+    .box h3 { color: var(--accent); margin-bottom: 6px; font-size: 1rem; }
 
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
 
     input {
       width: 100%;
       margin-top: 3px;
-      padding: 7px 9px;
+      padding: 8px 10px;
       border-radius: 6px;
       border: 1px solid #2b548a;
       background: #0f2544;
       color: #fff;
-      font-size: 0.88rem;
+      font-size: 0.92rem;
     }
 
     textarea {
       width: 100%;
-      min-height: 150px;
+      min-height: 180px;
       padding: 10px;
       border-radius: 8px;
       border: 1px solid #2b548a;
       background: #061122;
       color: #e2e8f0;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
+      font-size: 0.88rem;
     }
 
     .status {
-      margin-top: 8px;
+      margin-top: 10px;
       color: var(--ok);
-      font-size: 0.88rem;
-      min-height: 18px;
+      font-size: 0.95rem;
+      min-height: 20px;
     }
   </style>
 </head>
@@ -239,7 +267,7 @@
     <div class="title-wrap">
       <h1>[ DAILY RESERVOIR WATER LEVEL &amp; DISCHARGE REPORT ]</h1>
       <div class="meta-row">
-        <span id="reportDateDisplay">Date: 2026.12.27(08:00 AM)</span>
+        <span id="reportDateDisplay">Date: 2026.12.30(08:00 AM)</span>
         <span class="live-clock" id="liveClock">--:--:--</span>
         <span class="sync-badge" id="syncBadge">Syncing...</span>
       </div>
@@ -247,6 +275,7 @@
     <div class="controls">
       <button class="primary" id="btnDashboard">TV Dashboard</button>
       <button id="btnEditor">Update Data</button>
+      <button id="btnLock">Lock</button>
       <button id="btnFullscreen">Fullscreen</button>
       <button id="btnCopyWa">Copy WA</button>
     </div>
@@ -283,10 +312,13 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxb1x_XmkepDDrlpf3nWHpO_xDbxZct45JyJUB-6zNY6IVcLtKrOg64AxqVWt14D94M6A/exec";
 
+    const UPDATE_PASSWORD = "pubuchathu421";
+
     const STORAGE_KEY = "irrigation_reservoir_report_v3";
+    const AUTH_KEY = "irrigation_editor_unlocked_v1";
 
     const DEFAULT_DATA = {
-      date: "2026.12.27(08:00 AM)",
+      date: "2026.12.30(08:00 AM)",
       reservoirs: [
         {
           id: "huruluwewa",
@@ -294,13 +326,13 @@
           ts: "55,000 Ac.ft",
           tsNum: 55000,
           fsd: "27.50 ft",
-          awd: "25.95ft",
-          as: "49,850.00Ac.ft",
-          asNum: 49850,
-          sluiceRbmc: '17"-162.04 cusec',
+          awd: "26.00ft",
+          as: "50,000.00Ac.ft",
+          asNum: 50000,
+          sluiceRbmc: '13"-106.11cusec',
           sluiceLbmc: "closed",
-          rfOffice: "0.00mm",
-          rfCircuit: "02.30mm",
+          rfOffice: "12.00mm",
+          rfCircuit: "11.40mm",
           gates: ""
         },
         {
@@ -309,14 +341,14 @@
           ts: "4,879.39 Ac.ft",
           tsNum: 4879.39,
           fsd: "18'1\"",
-          awd: "15'1\"",
-          as: "3,337.50Ac.ft",
-          asNum: 3337.5,
+          awd: "14'11\"",
+          as: "3,266.25Ac.ft",
+          asNum: 3266.25,
           sluiceRbmc: "",
           sluiceLbmc: "",
           rfOffice: "",
           rfCircuit: "",
-          gates: '4 Nos.Open(1")'
+          gates: "4 Nos.Open"
         },
         {
           id: "aluthdiulwewa",
@@ -324,9 +356,9 @@
           ts: "5,875.03 Ac.ft",
           tsNum: 5875.03,
           fsd: "22'9\"",
-          awd: "21'6\"",
-          as: "5,250.00Ac.ft",
-          asNum: 5250,
+          awd: "21'8\"",
+          as: "5,333.36Ac.ft",
+          asNum: 5333.36,
           sluiceRbmc: "",
           sluiceLbmc: "",
           rfOffice: "",
@@ -346,7 +378,7 @@
           sluiceLbmc: "",
           rfOffice: "",
           rfCircuit: "",
-          gates: 'open(10")'
+          gates: "closed"
         }
       ]
     };
@@ -386,6 +418,22 @@
 
     function setBadge(text) {
       syncBadge.textContent = text;
+    }
+
+    function isUnlocked() {
+      return sessionStorage.getItem(AUTH_KEY) === "1";
+    }
+
+    function requestPassword() {
+      if (isUnlocked()) return true;
+      const entered = prompt("Update Data සඳහා Password ඇතුළත් කරන්න:");
+      if (entered === null) return false;
+      if (entered.trim() === UPDATE_PASSWORD) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        return true;
+      }
+      alert("Password වැරදියි!");
+      return false;
     }
 
     async function fetchCloudData() {
@@ -434,16 +482,22 @@
       return cleaned ? Number(cleaned[0]) : fallback;
     }
 
-    function cleanStars(s) {
-      return String(s || "").replace(/\*/g, "").trim();
+    function cleanWaValue(s) {
+      return String(s || "")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .replace(/\*\s*\*/g, " ")
+        .replace(/\*/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
     }
 
     function parseWhatsAppText(rawText) {
       const next = structuredClone(state);
-      const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const normalizedText = String(rawText || "").replace(/[\u200B-\u200D\uFEFF]/g, "");
+      const lines = normalizedText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
       const dateLine = lines.find((l) => /^Date\s*:/i.test(l));
-      if (dateLine) next.date = dateLine.replace(/^Date\s*:/i, "").trim();
+      if (dateLine) next.date = cleanWaValue(dateLine.replace(/^Date\s*:/i, ""));
 
       const keyMap = { huruluwewa: 0, manankattiya: 1, aluthdiulwewa: 2, kiulekada: 3 };
       let currentIdx = -1;
@@ -458,23 +512,23 @@
 
         let m;
         if ((m = line.match(/Total Storage\s*\(TS\)\s*:\s*(.+)/i))) {
-          r.ts = cleanStars(m[1]); r.tsNum = toNum(r.ts, r.tsNum);
+          r.ts = cleanWaValue(m[1]); r.tsNum = toNum(r.ts, r.tsNum);
         } else if ((m = line.match(/Full Supply Depth\s*\(FSD\)\s*:\s*(.+)/i))) {
-          r.fsd = cleanStars(m[1]);
+          r.fsd = cleanWaValue(m[1]);
         } else if ((m = line.match(/Available Water Depth\s*\(AWD\)\s*:\s*(.+)/i))) {
-          r.awd = cleanStars(m[1]);
+          r.awd = cleanWaValue(m[1]);
         } else if ((m = line.match(/Available Storage\s*\(AS\)\s*:\s*(.+)/i))) {
-          r.as = cleanStars(m[1]); r.asNum = toNum(r.as, r.asNum);
-        } else if ((m = line.match(/^RBMC\s*:\s*(.+)/i))) {
-          r.sluiceRbmc = cleanStars(m[1]);
-        } else if ((m = line.match(/^LBMC\s*:\s*(.+)/i))) {
-          r.sluiceLbmc = cleanStars(m[1]);
-        } else if ((m = line.match(/^Office\s*:\s*(.+)/i))) {
-          r.rfOffice = cleanStars(m[1]);
-        } else if ((m = line.match(/^Circuit\s*:\s*(.+)/i))) {
-          r.rfCircuit = cleanStars(m[1]);
-        } else if ((m = line.match(/Gates?\s*:\s*(.+)/i))) {
-          r.gates = cleanStars(m[1]);
+          r.as = cleanWaValue(m[1]); r.asNum = toNum(r.as, r.asNum);
+        } else if ((m = line.match(/^[•.]?\s*RBMC\s*:\s*(.+)/i))) {
+          r.sluiceRbmc = cleanWaValue(m[1]);
+        } else if ((m = line.match(/^[•.]?\s*LBMC\s*:\s*(.+)/i))) {
+          r.sluiceLbmc = cleanWaValue(m[1]);
+        } else if ((m = line.match(/^[•.]?\s*Office\s*:\s*(.+)/i))) {
+          r.rfOffice = cleanWaValue(m[1]);
+        } else if ((m = line.match(/^[•.]?\s*Circuit\s*:\s*(.+)/i))) {
+          r.rfCircuit = cleanWaValue(m[1]);
+        } else if ((m = line.match(/^[•.]?\s*Gates?\s*:\s*(.+)/i))) {
+          r.gates = cleanWaValue(m[1]);
         }
       }
       return next;
@@ -584,6 +638,7 @@
       const dash = document.getElementById("dashboardView");
       const ed = document.getElementById("editorView");
       if (mode === "editor") {
+        if (!requestPassword()) return;
         renderEditor();
         dash.classList.add("hidden");
         ed.classList.add("active");
@@ -596,6 +651,11 @@
 
     document.getElementById("btnDashboard").onclick = () => switchView("dashboard");
     document.getElementById("btnEditor").onclick = () => switchView("editor");
+    document.getElementById("btnLock").onclick = () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      switchView("dashboard");
+      alert("Update Data lock වුණා.");
+    };
     document.getElementById("btnFullscreen").onclick = () => {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
       else document.exitFullscreen?.();
