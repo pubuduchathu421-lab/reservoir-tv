@@ -14,7 +14,7 @@
       --accent: #22d3ee;
       --accent-2: #38bdf8;
       --ok: #34d399;
-      --tv-scale: 0.85;
+      --tv-scale: 1.08;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,8 +24,8 @@
       background: radial-gradient(circle at top, #102a4c 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
-      padding: 10px 14px;
-      font-size: calc(14px * var(--tv-scale));
+      padding: 12px 16px;
+      font-size: calc(15px * var(--tv-scale));
     }
 
     .topbar {
@@ -33,31 +33,43 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      background: rgba(14, 34, 61, 0.92);
+      gap: 10px;
+      background: rgba(14, 34, 61, 0.94);
       border: 1px solid var(--panel-border);
-      border-radius: 10px;
-      padding: 8px 14px;
-      margin-bottom: 10px;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
     }
 
     .title-wrap h1 {
-      font-size: 1.05rem;
+      font-size: 1.2rem;
       letter-spacing: 0.4px;
       color: var(--accent);
     }
 
-    .title-wrap p {
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
       color: var(--muted);
-      font-size: 0.82rem;
-      margin-top: 2px;
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .live-clock {
+      color: #ffffff;
+      font-weight: 700;
+      background: rgba(8, 145, 178, 0.25);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      padding: 2px 9px;
+      border-radius: 999px;
     }
 
     .sync-badge {
       display: inline-block;
-      margin-left: 8px;
-      font-size: 0.72rem;
-      padding: 2px 7px;
+      font-size: 0.78rem;
+      padding: 2px 8px;
       border-radius: 999px;
       background: rgba(52, 211, 153, 0.16);
       color: var(--ok);
@@ -67,16 +79,16 @@
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
     }
 
     button {
       background: #163359;
       color: var(--text);
       border: 1px solid #2d5b96;
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -88,7 +100,7 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      gap: 14px;
     }
 
     @media (max-width: 820px) {
@@ -98,27 +110,27 @@
     .card {
       background: linear-gradient(180deg, rgba(16, 40, 72, 0.96), rgba(9, 23, 43, 0.99));
       border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 11px 14px;
+      border-radius: 14px;
+      padding: 15px 18px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 10px;
     }
 
     .card-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      border-bottom: 1px solid rgba(147, 178, 212, 0.2);
-      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(147, 178, 212, 0.22);
+      padding-bottom: 7px;
     }
 
-    .card-head h2 { font-size: 1rem; color: #fff; }
-    .pct { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
+    .card-head h2 { font-size: 1.2rem; color: #fff; }
+    .pct { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
 
     .bar-wrap {
       width: 100%;
-      height: 9px;
+      height: 12px;
       background: #06101f;
       border-radius: 999px;
       overflow: hidden;
@@ -134,19 +146,19 @@
     .metrics {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px 10px;
-      font-size: 0.84rem;
+      gap: 6px 14px;
+      font-size: 0.98rem;
     }
 
     .metric span { color: var(--muted); }
     .metric strong { color: #fff; font-weight: 600; }
 
     .extra {
-      background: rgba(6, 17, 34, 0.72);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.8rem;
-      line-height: 1.4;
+      background: rgba(6, 17, 34, 0.78);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      line-height: 1.5;
       color: #dbeafe;
       word-break: break-word;
     }
@@ -170,8 +182,8 @@
       margin-bottom: 14px;
     }
 
-    .paste-box h3 { color: var(--accent); font-size: 0.95rem; margin-bottom: 6px; }
-    .paste-box p { color: var(--muted); font-size: 0.82rem; margin-bottom: 8px; }
+    .paste-box h3 { color: var(--accent); font-size: 1rem; margin-bottom: 6px; }
+    .paste-box p { color: var(--muted); font-size: 0.86rem; margin-bottom: 8px; }
 
     .form-grid {
       display: grid;
@@ -187,19 +199,19 @@
       padding: 11px;
     }
 
-    .box h3 { color: var(--accent); margin-bottom: 6px; font-size: 0.9rem; }
+    .box h3 { color: var(--accent); margin-bottom: 6px; font-size: 0.95rem; }
 
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
 
     input {
       width: 100%;
       margin-top: 3px;
-      padding: 6px 8px;
+      padding: 7px 9px;
       border-radius: 6px;
       border: 1px solid #2b548a;
       background: #0f2544;
       color: #fff;
-      font-size: 0.84rem;
+      font-size: 0.88rem;
     }
 
     textarea {
@@ -211,13 +223,13 @@
       background: #061122;
       color: #e2e8f0;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
     }
 
     .status {
       margin-top: 8px;
       color: var(--ok);
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       min-height: 18px;
     }
   </style>
@@ -225,14 +237,16 @@
 <body>
   <div class="topbar">
     <div class="title-wrap">
-      <h1>[ DAILY RESERVOIR WATER LEVEL &amp; DISCHARGE REPORT ] <span class="sync-badge" id="syncBadge">Syncing...</span></h1>
-      <p id="reportDateDisplay">Date: 2026.12.27(08:00 AM)</p>
+      <h1>[ DAILY RESERVOIR WATER LEVEL &amp; DISCHARGE REPORT ]</h1>
+      <div class="meta-row">
+        <span id="reportDateDisplay">Date: 2026.12.27(08:00 AM)</span>
+        <span class="live-clock" id="liveClock">--:--:--</span>
+        <span class="sync-badge" id="syncBadge">Syncing...</span>
+      </div>
     </div>
     <div class="controls">
       <button class="primary" id="btnDashboard">TV Dashboard</button>
       <button id="btnEditor">Update Data</button>
-      <button id="btnZoomOut">Zoom -</button>
-      <button id="btnZoomIn">Zoom +</button>
       <button id="btnFullscreen">Fullscreen</button>
       <button id="btnCopyWa">Copy WA</button>
     </div>
@@ -270,7 +284,6 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxb1x_XmkepDDrlpf3nWHpO_xDbxZct45JyJUB-6zNY6IVcLtKrOg64AxqVWt14D94M6A/exec";
 
     const STORAGE_KEY = "irrigation_reservoir_report_v3";
-    const SCALE_KEY = "irrigation_tv_scale_v1";
 
     const DEFAULT_DATA = {
       date: "2026.12.27(08:00 AM)",
@@ -346,6 +359,19 @@
         .replace(/"/g, "&quot;");
     }
 
+    function updateClock() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }).replace(/-/g, ".");
+      const timeStr = now.toLocaleTimeString("en-LK", {
+        timeZone: "Asia/Colombo",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+      document.getElementById("liveClock").textContent = `${dateStr} | ${timeStr}`;
+    }
+
     function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -356,16 +382,10 @@
     }
 
     let state = loadLocal();
-    let tvScale = Number(localStorage.getItem(SCALE_KEY) || "0.85");
     const syncBadge = document.getElementById("syncBadge");
 
     function setBadge(text) {
       syncBadge.textContent = text;
-    }
-
-    function applyScale() {
-      document.documentElement.style.setProperty("--tv-scale", String(tvScale));
-      localStorage.setItem(SCALE_KEY, String(tvScale));
     }
 
     async function fetchCloudData() {
@@ -576,8 +596,6 @@
 
     document.getElementById("btnDashboard").onclick = () => switchView("dashboard");
     document.getElementById("btnEditor").onclick = () => switchView("editor");
-    document.getElementById("btnZoomOut").onclick = () => { tvScale = Math.max(0.65, Number((tvScale - 0.05).toFixed(2))); applyScale(); };
-    document.getElementById("btnZoomIn").onclick = () => { tvScale = Math.min(1.2, Number((tvScale + 0.05).toFixed(2))); applyScale(); };
     document.getElementById("btnFullscreen").onclick = () => {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
       else document.exitFullscreen?.();
@@ -625,7 +643,8 @@
       }
     };
 
-    applyScale();
+    updateClock();
+    setInterval(updateClock, 1000);
     renderDashboard();
     fetchCloudData();
     setInterval(fetchCloudData, 15000);
