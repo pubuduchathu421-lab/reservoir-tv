@@ -14,6 +14,7 @@
       --accent: #22d3ee;
       --accent-2: #38bdf8;
       --ok: #34d399;
+      --gold: #fbbf24;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -82,6 +83,17 @@
       border: 1px solid rgba(52, 211, 153, 0.45);
     }
 
+    .mode-badge {
+      display: inline-block;
+      font-size: clamp(0.85rem, 1.05vw, 1.05rem);
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -143,16 +155,8 @@
       padding-bottom: 10px;
     }
 
-    .card-head h2 {
-      font-size: clamp(1.3rem, 2vw, 2rem);
-      color: #fff;
-    }
-
-    .pct {
-      font-size: clamp(1.25rem, 1.9vw, 1.85rem);
-      font-weight: 700;
-      color: var(--accent);
-    }
+    .card-head h2 { font-size: clamp(1.3rem, 2vw, 2rem); color: #fff; }
+    .pct { font-size: clamp(1.25rem, 1.9vw, 1.85rem); font-weight: 700; color: var(--accent); }
 
     .bar-wrap {
       width: 100%;
@@ -189,6 +193,111 @@
       word-break: break-word;
     }
 
+    .wish-slide {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      background: radial-gradient(circle at top, #1b365d 0%, #091526 75%);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      border-radius: 18px;
+      padding: 24px;
+      gap: 24px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wish-slide.active {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+
+    @media (max-width: 900px) {
+      .wish-slide.active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wish-text-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .wish-tag {
+      display: inline-block;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: clamp(0.95rem, 1.2vw, 1.25rem);
+    }
+
+    .wish-title {
+      font-size: clamp(2rem, 4vw, 3.8rem);
+      color: #fffbeb;
+      line-height: 1.15;
+      text-shadow: 0 4px 24px rgba(251, 191, 36, 0.35);
+    }
+
+    .wish-message {
+      font-size: clamp(1.25rem, 2.2vw, 2.25rem);
+      line-height: 1.5;
+      color: #fef3c7;
+      background: rgba(6, 17, 34, 0.62);
+      border-left: 5px solid var(--gold);
+      border-radius: 12px;
+      padding: 18px 22px;
+    }
+
+    .wish-sub {
+      font-size: clamp(1rem, 1.4vw, 1.4rem);
+      color: var(--muted);
+    }
+
+    .wish-media-panel {
+      height: 100%;
+      min-height: 320px;
+      display: grid;
+      grid-template-rows: 1.45fr 0.55fr;
+      gap: 12px;
+    }
+
+    .wish-card-box {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: #06101f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wish-card-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .wish-video-box {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      background: #06101f;
+    }
+
+    .wish-video-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .editor {
       display: none;
       flex: 1;
@@ -200,7 +309,7 @@
     }
 
     .editor.active { display: block; }
-    .dashboard.hidden { display: none; }
+    .hidden { display: none !important; }
 
     .paste-box {
       background: #08172b;
@@ -269,17 +378,40 @@
       <div class="meta-row">
         <span id="reportDateDisplay">Date: 2026.12.30(08:00 AM)</span>
         <span class="live-clock" id="liveClock">--:--:--</span>
+        <span class="mode-badge" id="modeBadge">Auto Cycle</span>
         <span class="sync-badge" id="syncBadge">Syncing...</span>
       </div>
     </div>
     <div class="controls">
       <button class="primary" id="btnDashboard">TV Dashboard</button>
+      <button id="btnWishPreview">2027 Wish</button>
       <button id="btnEditor">Update Data</button>
       <button id="btnLock">Lock</button>
       <button id="btnFullscreen">Fullscreen</button>
       <button id="btnCopyWa">Copy WA</button>
     </div>
   </div>
+
+  <section class="wish-slide" id="wishView">
+    <div class="wish-text-panel">
+      <div class="wish-tag">2027 නව වසර සුබ පැතුම් • අදට පමණයි</div>
+      <div class="wish-title">සුබම සුබ නව වසරක් වේවා! 2027</div>
+      <div class="wish-message">
+        වාරිමාර්ග දෙපාර්තමේන්තුවේ සියලුම නිලධාරීන් හා කාර්ය මණ්ඩලයට නිරෝගී සුවය, සාමය, සතුට සහ සෞභාග්‍යය පිරි සුබ නව වසරක් වේවා!
+      </div>
+      <div class="wish-sub">
+        කිරියෙන් පැණියෙන් ඉතිරෙන, ජලාශ සම්පත සුරැකෙන සාර්ථක 2027ක් වේවා.
+      </div>
+    </div>
+    <div class="wish-media-panel">
+      <div class="wish-card-box">
+        <img src="wish-2027.jpg" alt="2027 Sinhala New Year Wish Card" onerror="this.src='spillway.jpg'; this.onerror=function(){this.parentElement.style.display='none';};" />
+      </div>
+      <div class="wish-video-box">
+        <video src="video_1.mp4" autoplay loop muted playsinline></video>
+      </div>
+    </div>
+  </section>
 
   <main class="dashboard" id="dashboardView">
     <div class="grid" id="cardsGrid"></div>
@@ -316,6 +448,11 @@
 
     const STORAGE_KEY = "irrigation_reservoir_report_v3";
     const AUTH_KEY = "irrigation_editor_unlocked_v1";
+
+    // 2027-01-01 දිනට පමණක්: Wish 2 min (120s), Water Levels 1 min (60s)
+    const WISH_ONLY_DATE = "2027-01-01";
+    const WISH_DURATION_MS = 2 * 60 * 1000;
+    const WATER_DURATION_MS = 1 * 60 * 1000;
 
     const DEFAULT_DATA = {
       date: "2026.12.30(08:00 AM)",
@@ -391,6 +528,14 @@
         .replace(/"/g, "&quot;");
     }
 
+    function getColomboDateISO() {
+      return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
+    }
+
+    function isWishDayActive() {
+      return getColomboDateISO() === WISH_ONLY_DATE;
+    }
+
     function updateClock() {
       const now = new Date();
       const dateStr = now.toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }).replace(/-/g, ".");
@@ -414,10 +559,65 @@
     }
 
     let state = loadLocal();
+    let manualOverride = null; // null | "dashboard" | "wish" | "editor"
     const syncBadge = document.getElementById("syncBadge");
+    const modeBadge = document.getElementById("modeBadge");
 
     function setBadge(text) {
       syncBadge.textContent = text;
+    }
+
+    function showSlide(slideName) {
+      const dash = document.getElementById("dashboardView");
+      const wish = document.getElementById("wishView");
+      const ed = document.getElementById("editorView");
+
+      dash.classList.add("hidden");
+      wish.classList.remove("active");
+      ed.classList.remove("active");
+
+      if (slideName === "editor") {
+        renderEditor();
+        ed.classList.add("active");
+        modeBadge.textContent = "Editor";
+      } else if (slideName === "wish") {
+        wish.classList.add("active");
+        modeBadge.textContent = isWishDayActive() ? "Wish (2m)" : "Wish Preview";
+      } else {
+        dash.classList.remove("hidden");
+        renderDashboard();
+        modeBadge.textContent = isWishDayActive() ? "Water (1m)" : "Water Levels";
+      }
+    }
+
+    function applyScheduleOrOverride() {
+      if (manualOverride === "editor") {
+        showSlide("editor");
+        return;
+      }
+
+      if (!isWishDayActive()) {
+        manualOverride = null;
+        showSlide("dashboard");
+        return;
+      }
+
+      if (manualOverride === "dashboard" || manualOverride === "wish") {
+        showSlide(manualOverride);
+        return;
+      }
+
+      const cycleMs = WISH_DURATION_MS + WATER_DURATION_MS; // 3 minutes
+      const pos = Date.now() % cycleMs;
+      if (pos < WISH_DURATION_MS) {
+        const remSec = Math.ceil((WISH_DURATION_MS - pos) / 1000);
+        showSlide("wish");
+        modeBadge.textContent = `Wish (${remSec}s)`;
+      } else {
+        const remSec = Math.ceil((cycleMs - pos) / 1000);
+        showSlide("dashboard");
+        modeBadge.textContent = `Water (${remSec}s)`;
+      }
     }
 
     function isUnlocked() {
@@ -634,26 +834,23 @@
       `).join("");
     }
 
-    function switchView(mode) {
-      const dash = document.getElementById("dashboardView");
-      const ed = document.getElementById("editorView");
-      if (mode === "editor") {
-        if (!requestPassword()) return;
-        renderEditor();
-        dash.classList.add("hidden");
-        ed.classList.add("active");
-      } else {
-        ed.classList.remove("active");
-        dash.classList.remove("hidden");
-        renderDashboard();
-      }
-    }
-
-    document.getElementById("btnDashboard").onclick = () => switchView("dashboard");
-    document.getElementById("btnEditor").onclick = () => switchView("editor");
+    document.getElementById("btnDashboard").onclick = () => {
+      manualOverride = "dashboard";
+      applyScheduleOrOverride();
+    };
+    document.getElementById("btnWishPreview").onclick = () => {
+      manualOverride = "wish";
+      applyScheduleOrOverride();
+    };
+    document.getElementById("btnEditor").onclick = () => {
+      if (!requestPassword()) return;
+      manualOverride = "editor";
+      applyScheduleOrOverride();
+    };
     document.getElementById("btnLock").onclick = () => {
       sessionStorage.removeItem(AUTH_KEY);
-      switchView("dashboard");
+      manualOverride = null;
+      applyScheduleOrOverride();
       alert("Update Data lock වුණා.");
     };
     document.getElementById("btnFullscreen").onclick = () => {
@@ -666,7 +863,8 @@
       if (!raw) return;
       state = parseWhatsAppText(raw);
       await saveCloudData(state);
-      switchView("dashboard");
+      manualOverride = "dashboard";
+      applyScheduleOrOverride();
     };
 
     document.getElementById("btnLoadCurrentWa").onclick = () => {
@@ -682,7 +880,8 @@
       });
       await saveCloudData(state);
       document.getElementById("statusMsg").textContent = "Saved & Synced to TV!";
-      switchView("dashboard");
+      manualOverride = "dashboard";
+      applyScheduleOrOverride();
     };
 
     document.getElementById("btnReset").onclick = async () => {
@@ -698,7 +897,8 @@
         await navigator.clipboard.writeText(text);
         alert("WhatsApp report copied!");
       } catch {
-        switchView("editor");
+        manualOverride = "editor";
+        applyScheduleOrOverride();
         document.getElementById("waPasteInput").value = text;
       }
     };
@@ -706,6 +906,8 @@
     updateClock();
     setInterval(updateClock, 1000);
     renderDashboard();
+    applyScheduleOrOverride();
+    setInterval(applyScheduleOrOverride, 1000);
     fetchCloudData();
     setInterval(fetchCloudData, 15000);
   </script>
