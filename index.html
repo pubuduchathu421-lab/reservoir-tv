@@ -14,6 +14,7 @@
       --accent: #22d3ee;
       --accent-2: #38bdf8;
       --ok: #34d399;
+      --gold: #fbbf24;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -59,15 +60,7 @@
       gap: 12px;
       color: var(--muted);
       font-size: clamp(0.95rem, 1.25vw, 1.2rem);
-      margin-top: 6px;
-    }
-
-    /* Date එක TV එකේ ලොකුවට පෙනෙන ලෙස */
-    #reportDateDisplay {
-      color: #ffffff;
-      font-weight: 700;
-      font-size: clamp(1.15rem, 1.85vw, 1.7rem);
-      letter-spacing: 0.3px;
+      margin-top: 5px;
     }
 
     .live-clock {
@@ -77,7 +70,6 @@
       border: 1px solid rgba(34, 211, 238, 0.5);
       padding: 3px 12px;
       border-radius: 999px;
-      font-size: clamp(0.95rem, 1.2vw, 1.15rem);
     }
 
     .sync-badge {
@@ -89,6 +81,17 @@
       background: rgba(52, 211, 153, 0.16);
       color: var(--ok);
       border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .mode-badge {
+      display: inline-block;
+      font-size: clamp(0.85rem, 1.05vw, 1.05rem);
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.5);
     }
 
     .controls {
@@ -152,16 +155,8 @@
       padding-bottom: 10px;
     }
 
-    .card-head h2 {
-      font-size: clamp(1.3rem, 2vw, 2rem);
-      color: #fff;
-    }
-
-    .pct {
-      font-size: clamp(1.25rem, 1.9vw, 1.85rem);
-      font-weight: 700;
-      color: var(--accent);
-    }
+    .card-head h2 { font-size: clamp(1.3rem, 2vw, 2rem); color: #fff; }
+    .pct { font-size: clamp(1.25rem, 1.9vw, 1.85rem); font-weight: 700; color: var(--accent); }
 
     .bar-wrap {
       width: 100%;
@@ -191,4 +186,730 @@
     .extra {
       background: rgba(6, 17, 34, 0.8);
       border-radius: 12px;
-      
+      padding: 13px 16px;
+      font-size: clamp(1rem, 1.4vw, 1.38rem);
+      line-height: 1.55;
+      color: #dbeafe;
+      word-break: break-word;
+    }
+
+    .wish-slide {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      background: radial-gradient(circle at top, #1b365d 0%, #091526 75%);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      border-radius: 18px;
+      padding: 24px;
+      gap: 24px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wish-slide.active {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+
+    @media (max-width: 900px) {
+      .wish-slide.active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wish-text-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .wish-tag {
+      display: inline-block;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: clamp(0.95rem, 1.2vw, 1.25rem);
+    }
+
+    .wish-title {
+      font-size: clamp(2rem, 4vw, 3.8rem);
+      color: #fffbeb;
+      line-height: 1.15;
+      text-shadow: 0 4px 24px rgba(251, 191, 36, 0.35);
+    }
+
+    .wish-message {
+      font-size: clamp(1.25rem, 2.2vw, 2.25rem);
+      line-height: 1.5;
+      color: #fef3c7;
+      background: rgba(6, 17, 34, 0.62);
+      border-left: 5px solid var(--gold);
+      border-radius: 12px;
+      padding: 18px 22px;
+    }
+
+    .wish-sub {
+      font-size: clamp(1rem, 1.4vw, 1.4rem);
+      color: var(--muted);
+    }
+
+    .wish-media-panel {
+      height: 100%;
+      min-height: 320px;
+      display: grid;
+      grid-template-rows: 1.45fr 0.55fr;
+      gap: 12px;
+    }
+
+    .wish-card-box {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: #06101f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wish-card-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .wish-video-box {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      background: #06101f;
+    }
+
+    .wish-video-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .editor {
+      display: none;
+      flex: 1;
+      background: rgba(14, 34, 61, 0.96);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .editor.active { display: block; }
+    .hidden { display: none !important; }
+
+    .paste-box {
+      background: #08172b;
+      border: 1px solid #26538a;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .paste-box h3 { color: var(--accent); font-size: 1.05rem; margin-bottom: 6px; }
+    .paste-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .box {
+      background: #09182d;
+      border: 1px solid #1d3c66;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .box h3 { color: var(--accent); margin-bottom: 6px; font-size: 1rem; }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+    input {
+      width: 100%;
+      margin-top: 3px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #2b548a;
+      background: #0f2544;
+      color: #fff;
+      font-size: 0.92rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #2b548a;
+      background: #061122;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+    }
+
+    .status {
+      margin-top: 10px;
+      color: var(--ok);
+      font-size: 0.95rem;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="title-wrap">
+      <h1>[ DAILY RESERVOIR WATER LEVEL &amp; DISCHARGE REPORT ]</h1>
+      <div class="meta-row">
+        <span id="reportDateDisplay">Date: 2026.12.30(08:00 AM)</span>
+        <span class="live-clock" id="liveClock">--:--:--</span>
+        <span class="mode-badge" id="modeBadge">Auto Cycle</span>
+        <span class="sync-badge" id="syncBadge">Syncing...</span>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="primary" id="btnDashboard">TV Dashboard</button>
+      <button id="btnWishPreview">2027 Wish</button>
+      <button id="btnEditor">Update Data</button>
+      <button id="btnLock">Lock</button>
+      <button id="btnFullscreen">Fullscreen</button>
+      <button id="btnCopyWa">Copy WA</button>
+    </div>
+  </div>
+
+  <section class="wish-slide" id="wishView">
+    <div class="wish-text-panel">
+      <div class="wish-tag">2027 නව වසර සුබ පැතුම් • අදට පමණයි</div>
+      <div class="wish-title">සුබම සුබ නව වසරක් වේවා! 2027</div>
+      <div class="wish-message">
+        වාරිමාර්ග දෙපාර්තමේන්තුවේ සියලුම නිලධාරීන් හා කාර්ය මණ්ඩලයට නිරෝගී සුවය, සාමය, සතුට සහ සෞභාග්‍යය පිරි සුබ නව වසරක් වේවා!
+      </div>
+      <div class="wish-sub">
+        කිරියෙන් පැණියෙන් ඉතිරෙන, ජලාශ සම්පත සුරැකෙන සාර්ථක 2027ක් වේවා.
+      </div>
+    </div>
+    <div class="wish-media-panel">
+      <div class="wish-card-box">
+        <img src="wish-2027.jpg" alt="2027 Sinhala New Year Wish Card" onerror="this.src='spillway.jpg'; this.onerror=function(){this.parentElement.style.display='none';};" />
+      </div>
+      <div class="wish-video-box">
+        <video src="video_1.mp4" autoplay loop muted playsinline></video>
+      </div>
+    </div>
+  </section>
+
+  <main class="dashboard" id="dashboardView">
+    <div class="grid" id="cardsGrid"></div>
+  </main>
+
+  <section class="editor" id="editorView">
+    <div class="paste-box">
+      <h3>Quick Update: Paste WhatsApp Message (Auto Sync to TV)</h3>
+      <p>Phone එකෙන් WhatsApp report message එක paste කරලා <strong>Parse &amp; Sync to TV</strong> ඔබන්න.</p>
+      <textarea id="waPasteInput" placeholder="Paste WhatsApp reservoir report here..."></textarea>
+      <div class="controls" style="margin-top:8px;">
+        <button class="primary" id="btnParseApply">Parse &amp; Sync to TV</button>
+        <button id="btnLoadCurrentWa">Load Current Format</button>
+      </div>
+    </div>
+
+    <h2>Manual Field Editor</h2>
+    <label for="inDate">Date &amp; Time</label>
+    <input id="inDate" type="text" />
+
+    <div class="form-grid" id="formGrid"></div>
+
+    <div class="controls" style="margin-top: 12px;">
+      <button class="primary" id="btnSave">Save &amp; Sync to TV</button>
+      <button id="btnReset">Reset Default Data</button>
+    </div>
+    <div class="status" id="statusMsg"></div>
+  </section>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxb1x_XmkepDDrlpf3nWHpO_xDbxZct45JyJUB-6zNY6IVcLtKrOg64AxqVWt14D94M6A/exec";
+
+    const UPDATE_PASSWORD = "pubuchathu421";
+
+    const STORAGE_KEY = "irrigation_reservoir_report_v3";
+    const AUTH_KEY = "irrigation_editor_unlocked_v1";
+
+    // 2027-01-01 දිනට පමණක්: Wish 2 min (120s), Water Levels 1 min (60s)
+    const WISH_ONLY_DATE = "2027-01-01";
+    const WISH_DURATION_MS = 2 * 60 * 1000;
+    const WATER_DURATION_MS = 1 * 60 * 1000;
+
+    const DEFAULT_DATA = {
+      date: "2026.12.30(08:00 AM)",
+      reservoirs: [
+        {
+          id: "huruluwewa",
+          name: "1. HURULUWEWA",
+          ts: "55,000 Ac.ft",
+          tsNum: 55000,
+          fsd: "27.50 ft",
+          awd: "26.00ft",
+          as: "50,000.00Ac.ft",
+          asNum: 50000,
+          sluiceRbmc: '13"-106.11cusec',
+          sluiceLbmc: "closed",
+          rfOffice: "12.00mm",
+          rfCircuit: "11.40mm",
+          gates: ""
+        },
+        {
+          id: "manankattiya",
+          name: "2. MANANKATTIYA",
+          ts: "4,879.39 Ac.ft",
+          tsNum: 4879.39,
+          fsd: "18'1\"",
+          awd: "14'11\"",
+          as: "3,266.25Ac.ft",
+          asNum: 3266.25,
+          sluiceRbmc: "",
+          sluiceLbmc: "",
+          rfOffice: "",
+          rfCircuit: "",
+          gates: "4 Nos.Open"
+        },
+        {
+          id: "aluthdiulwewa",
+          name: "3. ALUTHDIULWEWA",
+          ts: "5,875.03 Ac.ft",
+          tsNum: 5875.03,
+          fsd: "22'9\"",
+          awd: "21'8\"",
+          as: "5,333.36Ac.ft",
+          asNum: 5333.36,
+          sluiceRbmc: "",
+          sluiceLbmc: "",
+          rfOffice: "",
+          rfCircuit: "",
+          gates: "closed"
+        },
+        {
+          id: "kiulekada",
+          name: "4. KIULEKADA",
+          ts: "8,400 Ac.ft",
+          tsNum: 8400,
+          fsd: "23'",
+          awd: "17'8\"",
+          as: "5,410.00Ac.ft",
+          asNum: 5410,
+          sluiceRbmc: "",
+          sluiceLbmc: "",
+          rfOffice: "",
+          rfCircuit: "",
+          gates: "closed"
+        }
+      ]
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getColomboDateISO() {
+      return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
+    }
+
+    function isWishDayActive() {
+      return getColomboDateISO() === WISH_ONLY_DATE;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }).replace(/-/g, ".");
+      const timeStr = now.toLocaleTimeString("en-LK", {
+        timeZone: "Asia/Colombo",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+      document.getElementById("liveClock").textContent = `${dateStr} | ${timeStr}`;
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_DATA);
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    let state = loadLocal();
+    let manualOverride = null; // null | "dashboard" | "wish" | "editor"
+    const syncBadge = document.getElementById("syncBadge");
+    const modeBadge = document.getElementById("modeBadge");
+
+    function setBadge(text) {
+      syncBadge.textContent = text;
+    }
+
+    function showSlide(slideName) {
+      const dash = document.getElementById("dashboardView");
+      const wish = document.getElementById("wishView");
+      const ed = document.getElementById("editorView");
+
+      dash.classList.add("hidden");
+      wish.classList.remove("active");
+      ed.classList.remove("active");
+
+      if (slideName === "editor") {
+        renderEditor();
+        ed.classList.add("active");
+        modeBadge.textContent = "Editor";
+      } else if (slideName === "wish") {
+        wish.classList.add("active");
+        modeBadge.textContent = isWishDayActive() ? "Wish (2m)" : "Wish Preview";
+      } else {
+        dash.classList.remove("hidden");
+        renderDashboard();
+        modeBadge.textContent = isWishDayActive() ? "Water (1m)" : "Water Levels";
+      }
+    }
+
+    function applyScheduleOrOverride() {
+      if (manualOverride === "editor") {
+        showSlide("editor");
+        return;
+      }
+
+      if (!isWishDayActive()) {
+        manualOverride = null;
+        showSlide("dashboard");
+        return;
+      }
+
+      if (manualOverride === "dashboard" || manualOverride === "wish") {
+        showSlide(manualOverride);
+        return;
+      }
+
+      const cycleMs = WISH_DURATION_MS + WATER_DURATION_MS; // 3 minutes
+      const pos = Date.now() % cycleMs;
+      if (pos < WISH_DURATION_MS) {
+        const remSec = Math.ceil((WISH_DURATION_MS - pos) / 1000);
+        showSlide("wish");
+        modeBadge.textContent = `Wish (${remSec}s)`;
+      } else {
+        const remSec = Math.ceil((cycleMs - pos) / 1000);
+        showSlide("dashboard");
+        modeBadge.textContent = `Water (${remSec}s)`;
+      }
+    }
+
+    function isUnlocked() {
+      return sessionStorage.getItem(AUTH_KEY) === "1";
+    }
+
+    function requestPassword() {
+      if (isUnlocked()) return true;
+      const entered = prompt("Update Data සඳහා Password ඇතුළත් කරන්න:");
+      if (entered === null) return false;
+      if (entered.trim() === UPDATE_PASSWORD) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        return true;
+      }
+      alert("Password වැරදියි!");
+      return false;
+    }
+
+    async function fetchCloudData() {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_APPS_SCRIPT_URL_HERE")) {
+        setBadge("Local Mode");
+        return;
+      }
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + "?t=" + Date.now(), { cache: "no-store" });
+        const json = await res.json();
+        if (json && json.reservoirs && Array.isArray(json.reservoirs)) {
+          state = json;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderDashboard();
+          setBadge("Live Synced");
+        } else {
+          setBadge("Cloud Empty");
+        }
+      } catch {
+        setBadge("Offline / Retry");
+      }
+    }
+
+    async function saveCloudData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_APPS_SCRIPT_URL_HERE")) {
+        setBadge("Saved Local");
+        return;
+      }
+      setBadge("Syncing...");
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(data)
+        });
+        setBadge("Live Synced");
+      } catch {
+        setBadge("Sync Failed");
+      }
+    }
+
+    function toNum(str, fallback) {
+      if (!str) return fallback;
+      const cleaned = String(str).replace(/,/g, "").match(/[\d.]+/);
+      return cleaned ? Number(cleaned[0]) : fallback;
+    }
+
+    function cleanWaValue(s) {
+      return String(s || "")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .replace(/\*\s*\*/g, " ")
+        .replace(/\*/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function parseWhatsAppText(rawText) {
+      const next = structuredClone(state);
+      const normalizedText = String(rawText || "").replace(/[\u200B-\u200D\uFEFF]/g, "");
+      const lines = normalizedText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+      const dateLine = lines.find((l) => /^Date\s*:/i.test(l));
+      if (dateLine) next.date = cleanWaValue(dateLine.replace(/^Date\s*:/i, ""));
+
+      const keyMap = { huruluwewa: 0, manankattiya: 1, aluthdiulwewa: 2, kiulekada: 3 };
+      let currentIdx = -1;
+
+      for (const line of lines) {
+        const lower = line.toLowerCase();
+        for (const key of Object.keys(keyMap)) {
+          if (lower.includes(key)) currentIdx = keyMap[key];
+        }
+        if (currentIdx === -1) continue;
+        const r = next.reservoirs[currentIdx];
+
+        let m;
+        if ((m = line.match(/Total Storage\s*\(TS\)\s*:\s*(.+)/i))) {
+          r.ts = cleanWaValue(m[1]); r.tsNum = toNum(r.ts, r.tsNum);
+        } else if ((m = line.match(/Full Supply Depth\s*\(FSD\)\s*:\s*(.+)/i))) {
+          r.fsd = cleanWaValue(m[1]);
+        } else if ((m = line.match(/Available Water Depth\s*\(AWD\)\s*:\s*(.+)/i))) {
+          r.awd = cleanWaValue(m[1]);
+        } else if ((m = line.match(/Available Storage\s*\(AS\)\s*:\s*(.+)/i))) {
+          r.as = cleanWaValue(m[1]); r.asNum = toNum(r.as, r.asNum);
+        } else if ((m = line.match(/^[•.]?\s*RBMC\s*:\s*(.+)/i))) {
+          r.sluiceRbmc = cleanWaValue(m[1]);
+        } else if ((m = line.match(/^[•.]?\s*LBMC\s*:\s*(.+)/i))) {
+          r.sluiceLbmc = cleanWaValue(m[1]);
+        } else if ((m = line.match(/^[•.]?\s*Office\s*:\s*(.+)/i))) {
+          r.rfOffice = cleanWaValue(m[1]);
+        } else if ((m = line.match(/^[•.]?\s*Circuit\s*:\s*(.+)/i))) {
+          r.rfCircuit = cleanWaValue(m[1]);
+        } else if ((m = line.match(/^[•.]?\s*Gates?\s*:\s*(.+)/i))) {
+          r.gates = cleanWaValue(m[1]);
+        }
+      }
+      return next;
+    }
+
+    function buildWhatsAppText(d) {
+      const [h, m, a, k] = d.reservoirs;
+      return [
+        "[ DAILY RESERVERVOIR WATER LEVEL & DISCHARGE REPORT ]",
+        `Date: ${d.date}`,
+        "───────────────",
+        h.name,
+        "───────────────",
+        `• Total Storage (TS): *${h.ts}*`,
+        `• Full Supply Depth (FSD): *${h.fsd}*`,
+        `• Available Water Depth (AWD): ${h.awd}`,
+        `• Available Storage (AS): ${h.as}`,
+        "• Sluice Discharges:",
+        `RBMC: ${h.sluiceRbmc}`,
+        `LBMC: ${h.sluiceLbmc}`,
+        "• Rainfall (RF):",
+        `Office: ${h.rfOffice}`,
+        `Circuit: ${h.rfCircuit}`,
+        "───────────────",
+        m.name,
+        "───────────────",
+        `• Total Storage (TS): *${m.ts}*`,
+        `• Full Supply Depth (FSD): *${m.fsd}*`,
+        `• Available Water Depth (AWD): ${m.awd}`,
+        `• Available Storage (AS): ${m.as}`,
+        `• Gates: ${m.gates}`,
+        "───────────────",
+        a.name,
+        "───────────────",
+        `• Total Storage (TS): *${a.ts}*`,
+        `• Full Supply Depth (FSD): *${a.fsd}*`,
+        `• Available Water Depth (AWD): ${a.awd}`,
+        `• Available Storage (AS): ${a.as}`,
+        `• Gates : ${a.gates}`,
+        "───────────────",
+        k.name,
+        "───────────────",
+        `• Total Storage (TS): *${k.ts}*`,
+        `• Full Supply Depth (FSD): *${k.fsd}*`,
+        `• Available Water Depth (AWD): ${k.awd}`,
+        `• Available Storage (AS): ${k.as}`,
+        `• Gates : ${k.gates}`
+      ].join("\n");
+    }
+
+    function pctOf(r) {
+      if (!r.tsNum || r.tsNum <= 0) return 0;
+      return Math.max(0, Math.min(100, (r.asNum / r.tsNum) * 100));
+    }
+
+    function renderDashboard() {
+      document.getElementById("reportDateDisplay").textContent = `Date: ${state.date}`;
+      document.getElementById("cardsGrid").innerHTML = state.reservoirs.map((r) => {
+        const pct = pctOf(r).toFixed(1);
+        const extraLines = r.id === "huruluwewa"
+          ? `Sluice — RBMC: <strong>${escapeHtml(r.sluiceRbmc)}</strong> | LBMC: <strong>${escapeHtml(r.sluiceLbmc)}</strong><br>Rainfall — Office: <strong>${escapeHtml(r.rfOffice)}</strong> | Circuit: <strong>${escapeHtml(r.rfCircuit)}</strong>`
+          : `Gates: <strong>${escapeHtml(r.gates)}</strong>`;
+
+        return `
+          <article class="card">
+            <div class="card-head">
+              <h2>${escapeHtml(r.name)}</h2>
+              <div class="pct">${pct}%</div>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="metrics">
+              <div class="metric"><span>TS:</span> <strong>${escapeHtml(r.ts)}</strong></div>
+              <div class="metric"><span>AS:</span> <strong>${escapeHtml(r.as)}</strong></div>
+              <div class="metric"><span>FSD:</span> <strong>${escapeHtml(r.fsd)}</strong></div>
+              <div class="metric"><span>AWD:</span> <strong>${escapeHtml(r.awd)}</strong></div>
+            </div>
+            <div class="extra">${extraLines}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderEditor() {
+      document.getElementById("inDate").value = state.date;
+      document.getElementById("formGrid").innerHTML = state.reservoirs.map((r, i) => `
+        <div class="box">
+          <h3>${escapeHtml(r.name)}</h3>
+          <label>TS Text</label><input data-i="${i}" data-k="ts" value="${escapeHtml(r.ts)}" />
+          <label>TS Number</label><input data-i="${i}" data-k="tsNum" type="number" step="any" value="${escapeHtml(r.tsNum)}" />
+          <label>AS Text</label><input data-i="${i}" data-k="as" value="${escapeHtml(r.as)}" />
+          <label>AS Number</label><input data-i="${i}" data-k="asNum" type="number" step="any" value="${escapeHtml(r.asNum)}" />
+          <label>FSD</label><input data-i="${i}" data-k="fsd" value="${escapeHtml(r.fsd)}" />
+          <label>AWD</label><input data-i="${i}" data-k="awd" value="${escapeHtml(r.awd)}" />
+          ${r.id === "huruluwewa" ? `
+            <label>RBMC</label><input data-i="${i}" data-k="sluiceRbmc" value="${escapeHtml(r.sluiceRbmc)}" />
+            <label>LBMC</label><input data-i="${i}" data-k="sluiceLbmc" value="${escapeHtml(r.sluiceLbmc)}" />
+            <label>RF Office</label><input data-i="${i}" data-k="rfOffice" value="${escapeHtml(r.rfOffice)}" />
+            <label>RF Circuit</label><input data-i="${i}" data-k="rfCircuit" value="${escapeHtml(r.rfCircuit)}" />
+          ` : `
+            <label>Gates</label><input data-i="${i}" data-k="gates" value="${escapeHtml(r.gates)}" />
+          `}
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("btnDashboard").onclick = () => {
+      manualOverride = "dashboard";
+      applyScheduleOrOverride();
+    };
+    document.getElementById("btnWishPreview").onclick = () => {
+      manualOverride = "wish";
+      applyScheduleOrOverride();
+    };
+    document.getElementById("btnEditor").onclick = () => {
+      if (!requestPassword()) return;
+      manualOverride = "editor";
+      applyScheduleOrOverride();
+    };
+    document.getElementById("btnLock").onclick = () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      manualOverride = null;
+      applyScheduleOrOverride();
+      alert("Update Data lock වුණා.");
+    };
+    document.getElementById("btnFullscreen").onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+
+    document.getElementById("btnParseApply").onclick = async () => {
+      const raw = document.getElementById("waPasteInput").value.trim();
+      if (!raw) return;
+      state = parseWhatsAppText(raw);
+      await saveCloudData(state);
+      manualOverride = "dashboard";
+      applyScheduleOrOverride();
+    };
+
+    document.getElementById("btnLoadCurrentWa").onclick = () => {
+      document.getElementById("waPasteInput").value = buildWhatsAppText(state);
+    };
+
+    document.getElementById("btnSave").onclick = async () => {
+      state.date = document.getElementById("inDate").value.trim() || state.date;
+      document.querySelectorAll("#formGrid input").forEach((inp) => {
+        const i = Number(inp.dataset.i);
+        const k = inp.dataset.k;
+        state.reservoirs[i][k] = k.endsWith("Num") ? Number(inp.value) || 0 : inp.value;
+      });
+      await saveCloudData(state);
+      document.getElementById("statusMsg").textContent = "Saved & Synced to TV!";
+      manualOverride = "dashboard";
+      applyScheduleOrOverride();
+    };
+
+    document.getElementById("btnReset").onclick = async () => {
+      state = structuredClone(DEFAULT_DATA);
+      await saveCloudData(state);
+      renderEditor();
+      document.getElementById("statusMsg").textContent = "Reset to default.";
+    };
+
+    document.getElementById("btnCopyWa").onclick = async () => {
+      const text = buildWhatsAppText(state);
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("WhatsApp report copied!");
+      } catch {
+        manualOverride = "editor";
+        applyScheduleOrOverride();
+        document.getElementById("waPasteInput").value = text;
+      }
+    };
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderDashboard();
+    applyScheduleOrOverride();
+    setInterval(applyScheduleOrOverride, 1000);
+    fetchCloudData();
+    setInterval(fetchCloudData, 15000);
+  </script>
+</body>
+</html>
